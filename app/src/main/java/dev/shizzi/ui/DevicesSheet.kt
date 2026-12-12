@@ -38,9 +38,6 @@ fun DevicesChip(state: SessionUiState, onClick: () -> Unit) {
     val countText = LocalContext.current.resources.getQuantityString(
         R.plurals.notification_device_count, count, count,
     )
-    val firstLabel = state.clients.firstOrNull { it.mac != null }
-        ?.displayName()
-        ?.takeIf { count > 0 }
 
     Row(
         modifier = Modifier
@@ -58,7 +55,7 @@ fun DevicesChip(state: SessionUiState, onClick: () -> Unit) {
             modifier = Modifier.size(ShizziTheme.spacing.lg),
         )
         Text(
-            text = if (firstLabel == null) countText else "$countText · $firstLabel",
+            text = countText,
             style = ShizziTheme.typography.caption,
             color = ShizziTheme.colors.onSurface,
             maxLines = 1,

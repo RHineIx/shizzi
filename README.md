@@ -30,7 +30,7 @@ module it needs. That module is 64-bit only, so a 32-bit device needs Android
 ## Install
 
 Download the APK from the
-[latest release](https://github.com/carlelieser/shizzi/releases/latest).
+[latest release](https://github.com/RHineIx/shizzi/releases/latest).
 
 ## Features
 

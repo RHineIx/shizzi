@@ -44,11 +44,13 @@ class DownstreamInspector(private val inspector: UpstreamInspector = UpstreamIns
     private val ethernetClients = EthernetClients(inspector)
 
     private var cachedCount = 0
+    @Volatile
     private var lastReadAt = 0L
 
     private var loggedCount = 0
 
     private var clientAddresses = emptyList<ClientAddress>()
+    @Volatile
     private var addressesReadAt = 0L
 
     @Volatile
@@ -56,6 +58,10 @@ class DownstreamInspector(private val inspector: UpstreamInspector = UpstreamIns
 
     fun updateClientNames(names: Map<String, String>) {
         clientNames = names
+        // Tethering sends this callback as soon as its client list changes.
+        // Refresh both views on the next status poll instead of waiting for the cache window.
+        lastReadAt = 0L
+        addressesReadAt = 0L
     }
 
     fun reset() {
@@ -159,6 +165,6 @@ class DownstreamInspector(private val inspector: UpstreamInspector = UpstreamIns
         private val CONNECTED_CLIENTS_PATTERN =
             Regex("""getConnectedClientList\(\)\.size\(\):\s*(\d+)""")
 
-        private const val REFRESH_INTERVAL_MS = 10_000L
+        private const val REFRESH_INTERVAL_MS = 3_000L
     }
 }

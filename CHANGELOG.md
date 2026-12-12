@@ -5,6 +5,21 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-12
+
+### Added
+
+- Show connected hotspot clients and session traffic in a sheet on the home screen, with DHCP device names when Android provides them.
+- Show whether Shizuku is running with root access and provide session diagnostics and logs.
+- Keep sharing paused during VPN loss and resume when the VPN returns, when enabled.
+
+### Fixed
+
+- Refresh the client list promptly when Android reports a tethering client change, with a shorter fallback refresh interval.
+- Keep the home screen device badge limited to the count; names remain in the device sheet.
+- Avoid assigning tunnel-aggregated traffic totals to an individual device.
+- Clear client details between sessions and guard recovery from stale VPN state.
+
 ## [0.6.0] - 2026-11-21
 
 Adds Ethernet tethering, a DNS setting, and Russian, Turkish and Simplified
@@ -262,6 +277,7 @@ First public build.
 - IPv6 was not suppressed on the downstream; v6 traffic could bypass the
   tunnel. Fixed in 0.2.0.
 
+[0.7.0]: https://github.com/RHineIx/shizzi/releases/tag/v0.7.0
 [0.6.0]: https://github.com/carlelieser/shizzi/releases/tag/v0.6.0
 [0.5.0]: https://github.com/carlelieser/shizzi/releases/tag/v0.5.0
 [0.4.0-rc.3]: https://github.com/carlelieser/shizzi/releases/tag/v0.4.0-rc.3
