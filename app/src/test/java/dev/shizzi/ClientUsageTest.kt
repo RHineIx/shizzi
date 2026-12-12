@@ -40,4 +40,16 @@ class ClientUsageTest {
         assertEquals("10.11.40.25", devices.single().addresses.single())
         assertEquals(0L, devices.single().down)
     }
+
+    @Test
+    fun `matches the DHCP hostname to its MAC`() {
+        val client = combineClientUsage(
+            "[]",
+            listOf(ClientAddress("10.11.40.25", "7E:36:3D:CB:5C:01", TetheringType.WIFI)),
+            namesByMac = mapOf("7e:36:3d:cb:5c:01" to "Xiaomi-i12T"),
+        ).single()
+
+        assertEquals("Xiaomi-i12T", client.name)
+        assertEquals("Xiaomi-i12T", parseClientUsage(org.json.JSONArray().put(client.toJson())).single().name)
+    }
 }

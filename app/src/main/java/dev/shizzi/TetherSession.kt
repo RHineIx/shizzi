@@ -152,8 +152,8 @@ class TetherSession(private val context: Context) {
         watchdog = guard
         guard.start()
 
-        if (setup.wired == WiredTethering.OFF) return
-        events = TetheringEvents(context, guard::wake).also(TetheringEvents::register)
+        events = TetheringEvents(context, guard::wake, downstream::updateClientNames)
+            .also(TetheringEvents::register)
     }
 
     private fun endFromWatchdog(end: WatchdogEnd) {

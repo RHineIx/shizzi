@@ -51,12 +51,20 @@ class DownstreamInspector(private val inspector: UpstreamInspector = UpstreamIns
     private var clientAddresses = emptyList<ClientAddress>()
     private var addressesReadAt = 0L
 
+    @Volatile
+    private var clientNames = emptyMap<String, String>()
+
+    fun updateClientNames(names: Map<String, String>) {
+        clientNames = names
+    }
+
     fun reset() {
         cachedCount = 0
         lastReadAt = 0L
         loggedCount = 0
         clientAddresses = emptyList()
         addressesReadAt = 0L
+        clientNames = emptyMap()
     }
 
     fun findTetheredDownstream(types: Collection<TetheringType>): DownstreamReading =
@@ -100,7 +108,7 @@ class DownstreamInspector(private val inspector: UpstreamInspector = UpstreamIns
                 addressesReadAt = now
             }
         }
-        return combineClientUsage(trafficJson, clientAddresses, tunnelAddresses)
+        return combineClientUsage(trafficJson, clientAddresses, tunnelAddresses, clientNames)
     }
 
     private fun readWifiClients(): Int? {

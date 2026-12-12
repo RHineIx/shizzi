@@ -33,9 +33,6 @@ import dev.shizzi.R
 import dev.shizzi.ShizukuState
 import dev.shizzi.SharingSetup
 import dev.shizzi.VpnMode
-import dev.shizzi.ClientUsage
-import dev.shizzi.Traffic
-import androidx.compose.material3.Text
 import dev.shizzi.ui.theme.AccentChoice
 import dev.shizzi.ui.theme.DesignLanguage
 import dev.shizzi.ui.theme.ScreenPadding
@@ -63,10 +60,6 @@ data class SettingsState(
     val isLogging: Boolean,
     val vpnMode: VpnMode,
     val autoResumeVpn: Boolean,
-    val clients: List<ClientUsage>,
-    val isTrafficAggregatedAtTunnel: Boolean,
-    val totalTraffic: Traffic,
-    val isSessionConnected: Boolean,
     val customDns: String,
     val sharing: SharingSetup,
     val isRunningDiagnostics: Boolean,
@@ -138,13 +131,6 @@ private fun settingsSections(
     actions: SettingsActions,
     toasts: ToastState,
 ): List<SettingsSectionSpec> = listOf(
-    SettingsSectionSpec(stringResource(R.string.connected_devices)) {
-        if (state.isSessionConnected) {
-            ClientUsageSection(state.clients, state.isTrafficAggregatedAtTunnel, state.totalTraffic)
-        } else {
-            Text(stringResource(R.string.devices_when_sharing), color = ShizziTheme.colors.onSurfaceMuted)
-        }
-    },
     SettingsSectionSpec(stringResource(R.string.tethering)) {
         TetheringSection(
             sharing = state.sharing,
@@ -208,36 +194,6 @@ private fun settingsSections(
 
     SettingsSectionSpec(stringResource(R.string.about)) { AboutSection(toasts) },
 )
-
-@Composable
-private fun ClientUsageSection(clients: List<ClientUsage>, aggregated: Boolean, total: Traffic) {
-    if (aggregated) {
-        Text(stringResource(R.string.client_traffic_aggregated), color = ShizziTheme.colors.onSurfaceMuted)
-        Text(
-            stringResource(R.string.session_traffic_total, Traffic.format(total.up), Traffic.format(total.down)),
-            color = ShizziTheme.colors.onSurfaceMuted,
-        )
-    }
-    if (clients.isEmpty()) {
-        Text(stringResource(R.string.no_identified_devices), color = ShizziTheme.colors.onSurfaceMuted)
-        return
-    }
-    if (!aggregated) Text(stringResource(R.string.client_traffic_note), color = ShizziTheme.colors.onSurfaceMuted)
-    clients.forEach { client ->
-        val label = client.primaryAddress()
-        val link = client.downstream?.label.orEmpty()
-        Column(modifier = Modifier.padding(vertical = ShizziTheme.spacing.sm)) {
-            Text(label, color = ShizziTheme.colors.onSurface)
-            val secondary = listOfNotNull(
-                client.addresses.filterNot { it == label }.joinToString().takeIf(String::isNotEmpty),
-                client.mac,
-                link.takeIf(String::isNotEmpty),
-            ).joinToString(" · ")
-            val usage = if (aggregated) "" else " · ↑ ${Traffic.format(client.up)} · ↓ ${Traffic.format(client.down)}"
-            Text(secondary + usage, color = ShizziTheme.colors.onSurfaceMuted)
-        }
-    }
-}
 
 /** Staggers each section in on first composition so the page assembles itself. */
 @Composable

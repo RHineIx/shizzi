@@ -2,6 +2,7 @@ package dev.shizzi
 
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.Locale
 
 /** Forwarded TCP/UDP payload totals. These are not link-layer byte counters. */
 data class ClientUsage(
@@ -10,6 +11,7 @@ data class ClientUsage(
     val downstream: TetheringType?,
     val up: Long,
     val down: Long,
+    val name: String? = null,
 )
 
 data class ClientAddress(val address: String, val mac: String?, val downstream: TetheringType?)
@@ -27,6 +29,7 @@ fun combineClientUsage(
     trafficJson: String,
     known: List<ClientAddress>,
     tunnelAddresses: Set<String> = emptySet(),
+    namesByMac: Map<String, String> = emptyMap(),
 ): List<ClientUsage> {
     val totals = mutableMapOf<String, Traffic>()
     val rows = runCatching { JSONArray(trafficJson) }.getOrNull() ?: JSONArray()
@@ -49,6 +52,9 @@ fun combineClientUsage(
                 downstream = group.firstNotNullOfOrNull(ClientAddress::downstream),
                 up = ips.sumOf { totals[it]?.up ?: 0 },
                 down = ips.sumOf { totals[it]?.down ?: 0 },
+                name = group.firstNotNullOfOrNull { client ->
+                    client.mac?.lowercase(Locale.ROOT)?.let(namesByMac::get)
+                },
             )
         }.sortedWith(compareByDescending<ClientUsage> { it.up + it.down }.thenBy { it.addresses.firstOrNull() })
 }
@@ -59,6 +65,7 @@ fun ClientUsage.toJson(): JSONObject = JSONObject().apply {
     put("downstream", downstream?.name ?: JSONObject.NULL)
     put("up", up)
     put("down", down)
+    put("name", name ?: JSONObject.NULL)
 }
 
 fun parseClientUsage(array: JSONArray?): List<ClientUsage> = (0 until (array?.length() ?: 0)).mapNotNull { index ->
@@ -72,5 +79,6 @@ fun parseClientUsage(array: JSONArray?): List<ClientUsage> = (0 until (array?.le
         runCatching { TetheringType.valueOf(row.optString("downstream")) }.getOrNull(),
         row.optLong("up"),
         row.optLong("down"),
+        row.optString("name").takeUnless { it.isBlank() || it == "null" },
     )
 }

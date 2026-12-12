@@ -38,8 +38,8 @@ fun DevicesChip(state: SessionUiState, onClick: () -> Unit) {
     val countText = LocalContext.current.resources.getQuantityString(
         R.plurals.notification_device_count, count, count,
     )
-    val firstAddress = state.clients.firstOrNull { it.mac != null }
-        ?.primaryAddress()
+    val firstLabel = state.clients.firstOrNull { it.mac != null }
+        ?.displayName()
         ?.takeIf { count > 0 }
 
     Row(
@@ -58,7 +58,7 @@ fun DevicesChip(state: SessionUiState, onClick: () -> Unit) {
             modifier = Modifier.size(ShizziTheme.spacing.lg),
         )
         Text(
-            text = if (firstAddress == null) countText else "$countText · $firstAddress",
+            text = if (firstLabel == null) countText else "$countText · $firstLabel",
             style = ShizziTheme.typography.caption,
             color = ShizziTheme.colors.onSurface,
             maxLines = 1,
@@ -143,11 +143,15 @@ private fun DeviceRow(client: ClientUsage, showUsage: Boolean) {
         verticalArrangement = Arrangement.spacedBy(ShizziTheme.spacing.xs),
     ) {
         Text(
-            text = client.primaryAddress(),
+            text = client.displayName(),
             style = ShizziTheme.typography.subheading,
             color = ShizziTheme.colors.onSurface,
         )
-        val secondary = listOfNotNull(client.downstream?.label, client.mac).joinToString(" · ")
+        val secondary = listOfNotNull(
+            client.primaryAddress().takeIf { client.name != null },
+            client.mac,
+            client.downstream?.label,
+        ).joinToString(" · ")
         if (secondary.isNotEmpty()) {
             Text(
                 text = secondary,
@@ -167,3 +171,5 @@ private fun DeviceRow(client: ClientUsage, showUsage: Boolean) {
 
 internal fun ClientUsage.primaryAddress(): String =
     addresses.firstOrNull { '.' in it } ?: addresses.firstOrNull() ?: mac.orEmpty()
+
+private fun ClientUsage.displayName(): String = name ?: primaryAddress()

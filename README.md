@@ -41,12 +41,12 @@ Download the APK from the
   using the physical network. With Resume when VPN returns enabled, the app
   restarts sharing after the VPN comes back. Stop sharing to cancel the wait.
 - 📊 **Connected devices.** The home screen shows the current device count and
-  opens a device sheet; Settings also shows known client addresses and forwarded
-  TCP/UDP payload totals for each device seen in the session. An IP address is
-  shown when Android does not expose its MAC address; that entry may remain after
-  disconnecting. Devices behind a router appear as that router. When Android
-  rewrites client source addresses to the tunnel address, the app shows only
-  the session total instead of assigning those bytes to the wrong device.
+  opens a device sheet with names advertised through DHCP, addresses, and forwarded
+  TCP/UDP payload totals. An IP address is shown when a name is unavailable;
+  that entry may remain after disconnecting. Devices behind a router appear as
+  that router. When Android rewrites client source addresses to the tunnel
+  address, the app shows only the session total instead of assigning those bytes
+  to the wrong device.
 - 🧰 **Shareable diagnostics.** Run Diagnostics under Settings → Developer and
   export a JSON report with device, Shizuku, compatibility, and session state.
   The automation token and custom DNS addresses are excluded.

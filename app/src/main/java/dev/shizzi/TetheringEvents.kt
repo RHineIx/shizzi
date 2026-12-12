@@ -13,7 +13,11 @@ import java.util.concurrent.Executor
  * goes, so the session reacts at once instead of at its next scheduled check.
  * Either source may be unavailable; the scheduled check still covers it.
  */
-class TetheringEvents(private val context: Context, private val onChange: () -> Unit) {
+class TetheringEvents(
+    private val context: Context,
+    private val onChange: () -> Unit,
+    private val onClientsChanged: (Map<String, String>) -> Unit = {},
+) {
 
     private var callback: Any? = null
     private var receiver: BroadcastReceiver? = null
@@ -42,6 +46,10 @@ class TetheringEvents(private val context: Context, private val onChange: () -> 
         val proxy = Proxy.newProxyInstance(callbackClass.classLoader, arrayOf(callbackClass)) { self, method, args ->
             when (method.name) {
                 "onTetheredInterfacesChanged" -> onChange()
+                "onClientsChanged" -> {
+                    val clients = args?.firstOrNull() as? Collection<*> ?: emptyList<Any>()
+                    onClientsChanged(tetheredClientNames(clients))
+                }
                 "hashCode" -> return@newProxyInstance System.identityHashCode(self)
                 "equals" -> return@newProxyInstance self === args?.firstOrNull()
                 "toString" -> return@newProxyInstance "TetheringEvents"
