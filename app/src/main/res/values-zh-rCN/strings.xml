@@ -120,6 +120,8 @@
     <string name="not_running">未运行</string>
     <string name="permission_required">需要授权</string>
     <string name="ready">就绪</string>
+    <string name="ready_root">就绪（root）</string>
+    <string name="shizuku_root_mode">Shizuku 正以 root 权限运行。无线调试关闭后，共享仍可继续。</string>
     <string name="grant_permission_upper">授予权限</string>
     <string name="shizuku_not_installed">未安装 Shizuku</string>
     <string name="shizuku_not_running">Shizuku 已安装，但未运行</string>

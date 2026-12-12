@@ -123,6 +123,8 @@
     <string name="not_running">Не запущено</string>
     <string name="permission_required">Нужно разрешение</string>
     <string name="ready">Готово</string>
+    <string name="ready_root">Готово (root)</string>
+    <string name="shizuku_root_mode">Shizuku работает с правами root. Раздача может продолжаться после отключения беспроводной отладки.</string>
     <string name="grant_permission_upper">ДАТЬ РАЗРЕШЕНИЕ</string>
     <string name="shizuku_not_installed">Shizuku не установлен</string>
     <string name="shizuku_not_running">Shizuku установлен, но не запущен</string>

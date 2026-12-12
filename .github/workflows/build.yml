@@ -80,6 +80,9 @@ jobs:
       - name: Build debug APK
         run: ./gradlew assembleDebug --no-daemon
 
+      - name: Test Android logic
+        run: ./gradlew testDebugUnitTest --no-daemon
+
       - name: Lint
         run: ./gradlew lintDebug --no-daemon
 

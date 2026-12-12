@@ -121,6 +121,8 @@
     <string name="not_running">Çalışmıyor</string>
     <string name="permission_required">İzin gerekli</string>
     <string name="ready">Hazır</string>
+    <string name="ready_root">Hazır (root)</string>
+    <string name="shizuku_root_mode">Shizuku root yetkisiyle çalışıyor. Kablosuz hata ayıklama kapandığında paylaşım devam edebilir.</string>
     <string name="grant_permission_upper">İZİN VER</string>
     <string name="shizuku_not_installed">Shizuku yüklü değil</string>
     <string name="shizuku_not_running">Shizuku yüklü ama çalışmıyor</string>
