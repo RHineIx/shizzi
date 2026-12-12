@@ -152,7 +152,7 @@ class TetherSession(private val context: Context) {
         watchdog = guard
         guard.start()
 
-        events = TetheringEvents(context, guard::wake, downstream::updateClientNames)
+        events = TetheringEvents(context, guard::wake, downstream::updateClients)
             .also(TetheringEvents::register)
     }
 

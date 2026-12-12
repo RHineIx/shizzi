@@ -24,11 +24,12 @@ class TetheredClientNamesTest {
 
     @Test
     fun `ignores absent and invalid names`() {
-        val names = tetheredClientNames(listOf(
+        val snapshot = tetheredClients(listOf(
             Client("7e:36:3d:cb:5c:01", listOf(Address(null))),
             Client("4e:07:0d:27:51:b5", listOf(Address("bad\nname"))),
         ))
 
-        assertEquals(emptyMap<String, String>(), names)
+        assertEquals(emptyMap<String, String>(), snapshot.names)
+        assertEquals(setOf("7e:36:3d:cb:5c:01", "4e:07:0d:27:51:b5"), snapshot.macs)
     }
 }

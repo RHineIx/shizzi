@@ -16,7 +16,7 @@ import java.util.concurrent.Executor
 class TetheringEvents(
     private val context: Context,
     private val onChange: () -> Unit,
-    private val onClientsChanged: (Map<String, String>) -> Unit = {},
+    private val onClientsChanged: (TetheredClientSnapshot) -> Unit = {},
 ) {
 
     private var callback: Any? = null
@@ -48,7 +48,7 @@ class TetheringEvents(
                 "onTetheredInterfacesChanged" -> onChange()
                 "onClientsChanged" -> {
                     val clients = args?.firstOrNull() as? Collection<*> ?: emptyList<Any>()
-                    onClientsChanged(tetheredClientNames(clients))
+                    onClientsChanged(tetheredClients(clients))
                 }
                 "hashCode" -> return@newProxyInstance System.identityHashCode(self)
                 "equals" -> return@newProxyInstance self === args?.firstOrNull()

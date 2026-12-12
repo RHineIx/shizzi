@@ -52,4 +52,25 @@ class ClientUsageTest {
         assertEquals("Xiaomi-i12T", client.name)
         assertEquals("Xiaomi-i12T", parseClientUsage(org.json.JSONArray().put(client.toJson())).single().name)
     }
+
+    @Test
+    fun `old traffic cannot add a disconnected device`() {
+        val traffic = """[{"address":"10.11.40.25","up":12,"down":34}]"""
+
+        assertEquals(emptyList<ClientUsage>(), combineClientUsage(
+            traffic, emptyList(), includeTrafficOnlyAddresses = false,
+        ))
+    }
+
+    @Test
+    fun `client callback removes stale wifi neighbors while keeping wired clients`() {
+        val known = listOf(
+            ClientAddress("10.11.40.25", "7e:36:3d:cb:5c:01", TetheringType.WIFI),
+            ClientAddress("10.11.40.143", "4e:07:0d:27:51:b5", TetheringType.WIFI),
+            ClientAddress("192.0.2.10", "aa:bb:cc:dd:ee:ff", TetheringType.ETHERNET),
+        )
+
+        assertEquals(listOf(known[1], known[2]), activeClientAddresses(known, setOf("4e:07:0d:27:51:b5")))
+        assertEquals(known, activeClientAddresses(known, null))
+    }
 }

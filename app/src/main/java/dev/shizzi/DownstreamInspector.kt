@@ -54,10 +54,10 @@ class DownstreamInspector(private val inspector: UpstreamInspector = UpstreamIns
     private var addressesReadAt = 0L
 
     @Volatile
-    private var clientNames = emptyMap<String, String>()
+    private var clientsSnapshot: TetheredClientSnapshot? = null
 
-    fun updateClientNames(names: Map<String, String>) {
-        clientNames = names
+    fun updateClients(snapshot: TetheredClientSnapshot) {
+        clientsSnapshot = snapshot
         // Tethering sends this callback as soon as its client list changes.
         // Refresh both views on the next status poll instead of waiting for the cache window.
         lastReadAt = 0L
@@ -70,7 +70,7 @@ class DownstreamInspector(private val inspector: UpstreamInspector = UpstreamIns
         loggedCount = 0
         clientAddresses = emptyList()
         addressesReadAt = 0L
-        clientNames = emptyMap()
+        clientsSnapshot = null
     }
 
     fun findTetheredDownstream(types: Collection<TetheringType>): DownstreamReading =
@@ -96,6 +96,9 @@ class DownstreamInspector(private val inspector: UpstreamInspector = UpstreamIns
         trafficJson: String,
         tunnelAddresses: Set<String>,
     ): List<ClientUsage> {
+        // Neighbor entries and datapath totals can outlive a disconnected device.
+        if (countDevices(types) == 0) return emptyList()
+
         val now = SystemClock.elapsedRealtime()
         if (addressesReadAt == 0L || now - addressesReadAt >= REFRESH_INTERVAL_MS) {
             val observation = inspector.observe()
@@ -114,7 +117,11 @@ class DownstreamInspector(private val inspector: UpstreamInspector = UpstreamIns
                 addressesReadAt = now
             }
         }
-        return combineClientUsage(trafficJson, clientAddresses, tunnelAddresses, clientNames)
+        val presentAddresses = activeClientAddresses(clientAddresses, clientsSnapshot?.macs)
+        return combineClientUsage(
+            trafficJson, presentAddresses, tunnelAddresses, clientsSnapshot?.names.orEmpty(),
+            includeTrafficOnlyAddresses = false,
+        )
     }
 
     private fun readWifiClients(): Int? {

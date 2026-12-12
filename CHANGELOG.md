@@ -5,6 +5,14 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-12
+
+### Fixed
+
+- Remove disconnected devices from the home screen list when Android's client callback drops their MAC, even if neighbor entries linger.
+- Keep past session traffic totals from adding disconnected devices back to the connected list.
+- Clear the list when the connected device count reaches zero.
+
 ## [0.7.0] - 2026-12-12
 
 ### Added
@@ -277,6 +285,7 @@ First public build.
 - IPv6 was not suppressed on the downstream; v6 traffic could bypass the
   tunnel. Fixed in 0.2.0.
 
+[0.7.1]: https://github.com/RHineIx/shizzi/releases/tag/v0.7.1
 [0.7.0]: https://github.com/RHineIx/shizzi/releases/tag/v0.7.0
 [0.6.0]: https://github.com/carlelieser/shizzi/releases/tag/v0.6.0
 [0.5.0]: https://github.com/carlelieser/shizzi/releases/tag/v0.5.0
