@@ -253,6 +253,8 @@ class TetherSession(private val context: Context) {
         put("bytesUp", traffic.up)
         put("bytesDown", traffic.down)
         put("clientCount", if (isActive) downstream.countDevices(setup.types) else 0)
+        put("clients", JSONArray(if (isActive) downstream.clientUsage(setup.types, resources?.clientTraffic() ?: "[]")
+            .map(ClientUsage::toJson) else emptyList()))
     }.toString()
 
     private fun isVpnBypassed(): Boolean {

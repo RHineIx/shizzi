@@ -52,9 +52,11 @@ func (b *udpBinding) sendFirst(flow *udpFlow, buffer []byte) error {
 	if err != nil {
 		return fmt.Errorf("udp %v -> %v: read first datagram: %w", b.client, flow.peer, err)
 	}
-	if _, err := b.upstream.WriteTo(buffer[:read], net.UDPAddrFromAddrPort(flow.peer)); err != nil {
+	written, err := b.upstream.WriteTo(buffer[:read], net.UDPAddrFromAddrPort(flow.peer))
+	if err != nil {
 		return fmt.Errorf("udp %v -> %v: send first datagram: %w", b.client, flow.peer, err)
 	}
+	b.mapper.traffic.add(b.client.Addr().String(), int64(written), 0)
 	return nil
 }
 
@@ -76,7 +78,9 @@ func (b *udpBinding) send(flow *udpFlow, buffer []byte) {
 		read, err := flow.conn.Read(buffer)
 		if read > 0 {
 			flow.touch()
-			if _, writeErr := b.upstream.WriteTo(buffer[:read], destination); writeErr != nil {
+			written, writeErr := b.upstream.WriteTo(buffer[:read], destination)
+			b.mapper.traffic.add(b.client.Addr().String(), int64(written), 0)
+			if writeErr != nil {
 				return
 			}
 		}
@@ -120,7 +124,9 @@ func (b *udpBinding) receive() {
 			continue
 		}
 		flow.touch()
-		if _, err := flow.conn.Write(buffer[:read]); err != nil {
+		written, err := flow.conn.Write(buffer[:read])
+		b.mapper.traffic.add(b.client.Addr().String(), 0, int64(written))
+		if err != nil {
 			// The client's endpoint is gone; nothing more reaches it.
 			b.drop(flow)
 		}

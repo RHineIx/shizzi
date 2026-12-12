@@ -26,6 +26,7 @@ data class Settings(
     val isLogging: Boolean = true,
 
     val vpnMode: VpnMode = VpnMode.AUTO,
+    val autoResumeVpn: Boolean = true,
     val customDns: String = "",
     val sharing: SharingSetup = SharingSetup(WiredTethering.AUTO, isWifiHotspotChosen = true),
 
@@ -81,6 +82,10 @@ class SettingsStore(private val context: Context) {
         context.dataStore.edit { it[VPN_MODE] = mode.name }
     }
 
+    suspend fun setAutoResumeVpn(enabled: Boolean) {
+        context.dataStore.edit { it[AUTO_RESUME_VPN] = enabled }
+    }
+
     suspend fun setCustomDns(servers: String) {
         context.dataStore.edit { it[CUSTOM_DNS] = servers }
     }
@@ -122,6 +127,7 @@ internal val ACCENT = stringPreferencesKey("accent")
 internal val CUSTOM_ACCENTS = stringPreferencesKey("custom_accents")
 internal val LOGGING = booleanPreferencesKey("logging")
 internal val VPN_MODE = stringPreferencesKey("vpn_mode")
+internal val AUTO_RESUME_VPN = booleanPreferencesKey("auto_resume_vpn")
 internal val CUSTOM_DNS = stringPreferencesKey("custom_dns")
 internal val WIRED_TETHERING = stringPreferencesKey("wired_tethering")
 internal val WIFI_HOTSPOT = booleanPreferencesKey("wifi_hotspot")
@@ -138,6 +144,7 @@ internal fun toSettings(preferences: Preferences) = Settings(
     customAccents = parseAccents(preferences[CUSTOM_ACCENTS]),
     isLogging = preferences[LOGGING] ?: true,
     vpnMode = parseVpnMode(preferences[VPN_MODE]),
+    autoResumeVpn = preferences[AUTO_RESUME_VPN] ?: true,
     customDns = preferences[CUSTOM_DNS].orEmpty(),
     sharing = SharingSetup(
         wired = parseWiredTethering(preferences[WIRED_TETHERING]),

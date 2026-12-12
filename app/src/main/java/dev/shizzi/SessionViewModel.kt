@@ -1,6 +1,8 @@
 package dev.shizzi
 
 import android.app.Application
+import android.os.Build
+import org.json.JSONObject
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import dev.shizzi.ui.theme.AccentChoice
@@ -102,6 +104,10 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch { settingsStore.setVpnMode(mode) }
     }
 
+    fun setAutoResumeVpn(enabled: Boolean) {
+        viewModelScope.launch { settingsStore.setAutoResumeVpn(enabled) }
+    }
+
     fun setCustomDns(servers: String) {
         viewModelScope.launch { settingsStore.setCustomDns(servers) }
     }
@@ -151,11 +157,23 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
         if (localDiagnostics.value is DiagnosticsState.Running) return
         localDiagnostics.value = DiagnosticsState.Running
 
+        val sessionAtStart = localState.value
+        val settingsAtStart = settings.value ?: Settings()
+        val context = DiagnosticContext(
+            appVersion = BuildConfig.VERSION_NAME,
+            androidVersion = "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
+            device = "${Build.MANUFACTURER} ${Build.MODEL}",
+            shizukuUid = (sessionAtStart.shizukuState as? ShizukuState.Ready)?.uid,
+            session = sessionAtStart,
+            settings = settingsAtStart,
+            compatibility = compatibilityState.value.reportedResults,
+        )
+
         viewModelScope.launch {
             localDiagnostics.value = runCatching { diagnostics.runProbes(true) }
                 .fold(
                     onSuccess = { report ->
-                        DiagnosticsState.Complete(report, TetherService.REPORT_PATH)
+                        DiagnosticsState.Complete(buildDiagnosticReport(report, context), TetherService.REPORT_PATH)
                     },
                     onFailure = { failure ->
 
@@ -163,8 +181,13 @@ class SessionViewModel(application: Application) : AndroidViewModel(application)
                             "diagnostics failed in the app process: " +
                                 "${failure.javaClass.name}: ${failure.message}",
                         )
-                        DiagnosticsState.Failed(
-                            "${failure.javaClass.simpleName}: ${failure.message}",
+                        val probeFailure = JSONObject().apply {
+                            put("verdict", "ERROR")
+                            put("error", "${failure.javaClass.simpleName}: ${failure.message}")
+                        }
+                        DiagnosticsState.Complete(
+                            buildDiagnosticReport(probeFailure.toString(), context),
+                            TetherService.REPORT_PATH,
                         )
                     },
                 )

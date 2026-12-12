@@ -39,12 +39,13 @@ const (
 //
 // network reports the handle dials are pinned to. The returned mapper lets
 // the session retire UDP mappings when that changes.
-func installForwarders(netStack *stack.Stack, dialer *net.Dialer, network func() uint64) *udpMapper {
+func installForwarders(netStack *stack.Stack, dialer *net.Dialer, network func() uint64, traffic *clientTraffic) *udpMapper {
 	tcpForwarder := tcp.NewForwarder(netStack, defaultRcvWnd, maxInFlightTCP,
-		func(request *tcp.ForwarderRequest) { forwardTCP(request, dialer) })
+		func(request *tcp.ForwarderRequest) { forwardTCP(request, dialer, traffic) })
 	netStack.SetTransportProtocolHandler(tcp.ProtocolNumber, tcpForwarder.HandlePacket)
 
 	mapper := newUDPMapper(dialer, udpFlowTimeout, network)
+	mapper.traffic = traffic
 	udpForwarder := udp.NewForwarder(netStack, mapper.forward)
 	netStack.SetTransportProtocolHandler(udp.ProtocolNumber, udpForwarder.HandlePacket)
 	return mapper
@@ -55,8 +56,9 @@ func installForwarders(netStack *stack.Stack, dialer *net.Dialer, network func()
 // The upstream socket is dialed before the client endpoint is created, so a
 // refused or unreachable destination sends the client a RST rather than
 // completing a handshake that then dies.
-func forwardTCP(request *tcp.ForwarderRequest, dialer *net.Dialer) {
+func forwardTCP(request *tcp.ForwarderRequest, dialer *net.Dialer, traffic *clientTraffic) {
 	id := request.ID()
+	address := addressString(id.RemoteAddress)
 
 	upstream, err := dialer.Dial("tcp", destinationOf(id))
 	if err != nil {
@@ -74,7 +76,7 @@ func forwardTCP(request *tcp.ForwarderRequest, dialer *net.Dialer) {
 	request.Complete(false)
 
 	client := gonet.NewTCPConn(&queue, endpoint)
-	go relay(client, upstream)
+	go relay(client, upstream, address, traffic)
 }
 
 // relay copies bytes both ways until either side finishes, then closes both.
@@ -82,22 +84,35 @@ func forwardTCP(request *tcp.ForwarderRequest, dialer *net.Dialer) {
 // Half-close is deliberately not propagated: a client that shuts down its write
 // side still expects to read the response, but tracking that per direction adds
 // state this prototype does not need. Both sides close when either completes.
-func relay(client, upstream net.Conn) {
+func relay(client, upstream net.Conn, address string, traffic *clientTraffic) {
 	defer client.Close()
 	defer upstream.Close()
 
 	done := make(chan struct{}, 2)
 
 	go func() {
-		io.Copy(upstream, client)
+		io.Copy(trafficWriter{upstream, traffic, address, true}, client)
 		done <- struct{}{}
 	}()
 	go func() {
-		io.Copy(client, upstream)
+		io.Copy(trafficWriter{client, traffic, address, false}, upstream)
 		done <- struct{}{}
 	}()
 
 	<-done
+}
+
+type trafficWriter struct {
+	writer io.Writer
+	traffic *clientTraffic
+	address string
+	isUp bool
+}
+
+func (w trafficWriter) Write(data []byte) (int, error) {
+	n, err := w.writer.Write(data)
+	if w.isUp { w.traffic.add(w.address, int64(n), 0) } else { w.traffic.add(w.address, 0, int64(n)) }
+	return n, err
 }
 
 // maxDatagramSize is large enough for any UDP payload a client can send

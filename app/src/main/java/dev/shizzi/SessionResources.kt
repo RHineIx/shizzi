@@ -82,6 +82,8 @@ class SessionResources(
         session.setNetwork(handle)
     }
 
+    fun clientTraffic(): String = datapathSession?.clientTraffic() ?: "[]"
+
     private fun awaitAvailability(interfaceName: String, timeoutMs: Int): Network {
         val deadline = System.currentTimeMillis() + timeoutMs
 

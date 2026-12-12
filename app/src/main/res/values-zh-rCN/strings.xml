@@ -245,4 +245,12 @@
     <string name="ethernet_connection_required">启动失败。需要以太网连接。</string>
     <string name="wired_connection_required">启动失败。需要有线连接。</string>
     <string name="issue_tracker_label">问题跟踪器</string>
+    <string name="status_waiting_for_vpn">正在等待 VPN</string>
+    <string name="notification_waiting_for_vpn">共享已暂停，VPN 恢复后将继续。</string>
+    <string name="auto_resume_vpn">VPN 恢复后继续</string>
+    <string name="auto_resume_vpn_description">VPN 断开时暂停共享，重新连接后恢复。</string>
+    <string name="connected_devices">已连接设备</string>
+    <string name="devices_when_sharing">共享期间会显示设备详情。</string>
+    <string name="no_identified_devices">尚未识别到设备。</string>
+    <string name="client_traffic_note">仅统计 TCP 和 UDP 载荷，不含 VPN 和协议开销。</string>
 </resources>

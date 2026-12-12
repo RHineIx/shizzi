@@ -252,4 +252,12 @@
     <string name="ethernet_connection_required">Failed to start. Ethernet connection required.</string>
     <string name="wired_connection_required">Failed to start. Wired connection required.</string>
     <string name="issue_tracker_label">the issue tracker</string>
+    <string name="status_waiting_for_vpn">Waiting for VPN</string>
+    <string name="notification_waiting_for_vpn">Sharing is paused. It will resume when the VPN returns.</string>
+    <string name="auto_resume_vpn">Resume when VPN returns</string>
+    <string name="auto_resume_vpn_description">Keep sharing paused after VPN loss, then restart when it reconnects.</string>
+    <string name="connected_devices">Connected devices</string>
+    <string name="devices_when_sharing">Device details appear while sharing.</string>
+    <string name="no_identified_devices">No devices identified yet.</string>
+    <string name="client_traffic_note">TCP and UDP payload only; VPN and protocol overhead are excluded.</string>
 </resources>

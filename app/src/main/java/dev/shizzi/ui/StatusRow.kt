@@ -226,6 +226,7 @@ private fun StatusDivider() {
 @ReadOnlyComposable
 private fun loadingWord(state: SessionUiState): String = when {
     state.isWaitingForShizuku -> stringResource(R.string.status_waiting_for_shizuku)
+    state.isWaitingForVpn -> stringResource(R.string.status_waiting_for_vpn)
     state.isReconnecting -> stringResource(R.string.status_reconnecting)
     else -> stringResource(R.string.status_starting)
 }

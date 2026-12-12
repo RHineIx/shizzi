@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 
 class SessionService : Service() {
 
@@ -40,6 +41,7 @@ class SessionService : Service() {
     private var reportTo: AutomationCommand? = null
 
     private var startJob: Job? = null
+    private var vpnWaitJob: Job? = null
 
     private var generation = 0
 
@@ -79,6 +81,8 @@ class SessionService : Service() {
         }
         val attempt = ++generation
         recovery.cancel()
+        vpnWaitJob?.cancel()
+        vpnWaitJob = null
         internalState.update {
             it.copy(
                 isBusy = true,
@@ -124,8 +128,34 @@ class SessionService : Service() {
             internalState.update { current -> current.applyOutcome(outcome) }
             publishState()
             if (internalState.value.status == UiStatus.READY) finishEndedSession()
+            if (internalState.value.status == UiStatus.ERROR &&
+                internalState.value.lastError.startsWith(SessionError.VPN_LOST)
+            ) waitForVpnReturn()
         },
     )
+
+    private fun waitForVpnReturn() {
+        if (vpnWaitJob?.isActive == true) return
+        val waitingGeneration = generation
+        vpnWaitJob = scope.launch {
+            val enabled = runCatching { settingsStore().settings.first().autoResumeVpn }.getOrDefault(false)
+            if (!enabled || waitingGeneration != generation) return@launch
+
+            statusPoller.stop()
+            internalState.update { it.asWaitingForVpn() }
+            publishState()
+            val locator = ConnectivityVpnLocator(getSystemService(android.net.ConnectivityManager::class.java))
+            while (waitingGeneration == generation) {
+                delay(VPN_RECHECK_MS)
+                if (locator.currentVpnHandle() == UNBOUND) continue
+                if (waitingGeneration != generation) return@launch
+                vpnWaitJob = null
+                internalState.update { it.asStopped() }
+                startSession()
+                return@launch
+            }
+        }
+    }
 
     /** The session stopped on its own, as a stop would; release it the same way. */
     private fun finishEndedSession() {
@@ -147,6 +177,8 @@ class SessionService : Service() {
         startJob = null
 
         recovery.cancel()
+        vpnWaitJob?.cancel()
+        vpnWaitJob = null
         statusPoller.stop()
 
         internalState.update {
@@ -255,6 +287,7 @@ class SessionService : Service() {
 
     override fun onDestroy() {
         recovery.cancel()
+        vpnWaitJob?.cancel()
         controller.onSessionLost = null
         controller.unbind()
         scope.cancel()
@@ -263,6 +296,7 @@ class SessionService : Service() {
     }
 
     companion object {
+        private const val VPN_RECHECK_MS = 2_000L
         private const val NOTIFICATION_ID = 1
         const val ACTION_STOP = "dev.shizzi.STOP_SESSION"
         const val EXTRA_REPORT_AS = "reportAs"

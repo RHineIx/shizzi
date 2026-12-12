@@ -37,6 +37,15 @@ Download the APK from the
 - 🚀 **Unlimited hotspot.** Sharing draws on your regular data instead of your
   hotspot allowance.
 - 🛡️ **VPN compatible.** Stay private on every connected device.
+- 🔄 **VPN recovery.** If a bound VPN disappears, sharing pauses instead of
+  using the physical network. With Resume when VPN returns enabled, the app
+  restarts sharing after the VPN comes back. Stop sharing to cancel the wait.
+- 📊 **Connected devices.** Settings shows known client addresses and forwarded
+  TCP/UDP payload totals for each device. An IP address is shown when Android
+  does not expose its MAC address; devices behind a router appear as that router.
+- 🧰 **Shareable diagnostics.** Run Diagnostics under Settings → Developer and
+  export a JSON report with device, Shizuku, compatibility, and session state.
+  The automation token and custom DNS addresses are excluded.
 - ⚙️ **Uses your existing hotspot.** No extra configuration required.
 - 🔌 **Wired tethering.** Share over a USB cable to a computer, or over a USB-C
   Ethernet adapter, alongside or instead of the hotspot. Pick it under

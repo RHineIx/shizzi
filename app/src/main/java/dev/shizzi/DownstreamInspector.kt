@@ -1,5 +1,7 @@
 package dev.shizzi
 
+import android.os.SystemClock
+
 /** What `dumpsys tethering` says about the downstreams asked about. */
 sealed interface DownstreamReading {
     object None : DownstreamReading
@@ -46,6 +48,9 @@ class DownstreamInspector(private val inspector: UpstreamInspector = UpstreamIns
 
     private var loggedCount = 0
 
+    private var clientAddresses = emptyList<ClientAddress>()
+    private var addressesReadAt = 0L
+
     fun findTetheredDownstream(types: Collection<TetheringType>): DownstreamReading =
         readDownstream(inspector.observe(), types)
 
@@ -61,6 +66,29 @@ class DownstreamInspector(private val inspector: UpstreamInspector = UpstreamIns
         cachedCount = wifi + usb + ethernet
         logCountChange(cachedCount)
         return cachedCount
+    }
+
+    /** Neighbor tables identify a device when Android exposes its IP and MAC. */
+    fun clientUsage(types: Collection<TetheringType>, trafficJson: String): List<ClientUsage> {
+        val now = SystemClock.elapsedRealtime()
+        if (addressesReadAt == 0L || now - addressesReadAt >= REFRESH_INTERVAL_MS) {
+            val observation = inspector.observe()
+            if (!observation.didTimeout) {
+                val interfaces = typedTetheredInterfacesOrGuess(observation.rawOutput)
+                    .filterValues { it != null && it in types }
+                val collected = mutableListOf<ClientAddress>()
+                for ((name, type) in interfaces) {
+                    val neighbors = inspector.observeNeighbors(name)
+                    if (neighbors.didTimeout) continue
+                    collected += parseNeighbors(neighbors.rawOutput)
+                        .filter { it.mac != null && it.state in CLIENT_STATES }
+                        .map { ClientAddress(it.address, it.mac, type) }
+                }
+                clientAddresses = collected
+                addressesReadAt = now
+            }
+        }
+        return combineClientUsage(trafficJson, clientAddresses)
     }
 
     private fun readWifiClients(): Int? {
@@ -105,6 +133,8 @@ class DownstreamInspector(private val inspector: UpstreamInspector = UpstreamIns
             ?: 0
 
     private companion object {
+
+        val CLIENT_STATES = setOf("REACHABLE", "STALE", "DELAY", "PROBE")
 
         private val CONNECTED_CLIENTS_PATTERN =
             Regex("""getConnectedClientList\(\)\.size\(\):\s*(\d+)""")

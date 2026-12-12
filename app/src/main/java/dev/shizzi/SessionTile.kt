@@ -58,6 +58,7 @@ object SessionTile {
     private fun loadingSubtitle(session: SessionUiState, isStopping: Boolean): UiText = when {
         isStopping -> text(R.string.tile_stopping)
         session.isReconnecting -> text(R.string.tile_reconnecting)
+        session.isWaitingForVpn -> text(R.string.status_waiting_for_vpn)
         else -> text(R.string.tile_starting)
     }
 

@@ -1,0 +1,61 @@
+package dev.shizzi
+
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** Forwarded TCP/UDP payload totals. These are not link-layer byte counters. */
+data class ClientUsage(
+    val addresses: List<String>,
+    val mac: String?,
+    val downstream: TetheringType?,
+    val up: Long,
+    val down: Long,
+)
+
+data class ClientAddress(val address: String, val mac: String?, val downstream: TetheringType?)
+
+fun combineClientUsage(trafficJson: String, known: List<ClientAddress>): List<ClientUsage> {
+    val totals = mutableMapOf<String, Traffic>()
+    val rows = runCatching { JSONArray(trafficJson) }.getOrNull() ?: JSONArray()
+    for (index in 0 until rows.length()) {
+        val row = rows.optJSONObject(index) ?: continue
+        val address = row.optString("address").takeIf(String::isNotBlank) ?: continue
+        totals[address] = Traffic(row.optLong("up").coerceAtLeast(0), row.optLong("down").coerceAtLeast(0))
+    }
+
+    val addresses = (known + totals.keys.map { ClientAddress(it, null, null) })
+        .distinctBy(ClientAddress::address)
+    return addresses.groupBy { it.mac?.lowercase() ?: "ip:${it.address}" }
+        .values.map { group ->
+            val ips = group.map(ClientAddress::address).distinct().sorted()
+            ClientUsage(
+                addresses = ips,
+                mac = group.firstNotNullOfOrNull(ClientAddress::mac),
+                downstream = group.firstNotNullOfOrNull(ClientAddress::downstream),
+                up = ips.sumOf { totals[it]?.up ?: 0 },
+                down = ips.sumOf { totals[it]?.down ?: 0 },
+            )
+        }.sortedWith(compareByDescending<ClientUsage> { it.up + it.down }.thenBy { it.addresses.firstOrNull() })
+}
+
+fun ClientUsage.toJson(): JSONObject = JSONObject().apply {
+    put("addresses", JSONArray(addresses))
+    put("mac", mac ?: JSONObject.NULL)
+    put("downstream", downstream?.name ?: JSONObject.NULL)
+    put("up", up)
+    put("down", down)
+}
+
+fun parseClientUsage(array: JSONArray?): List<ClientUsage> = (0 until (array?.length() ?: 0)).mapNotNull { index ->
+    val row = array?.optJSONObject(index) ?: return@mapNotNull null
+    val ips = row.optJSONArray("addresses") ?: JSONArray()
+    val addresses = (0 until ips.length()).mapNotNull { ips.optString(it).takeIf(String::isNotBlank) }
+    if (addresses.isEmpty()) return@mapNotNull null
+    ClientUsage(
+        addresses,
+        row.optString("mac").takeUnless { it.isBlank() || it == "null" },
+        runCatching { TetheringType.valueOf(row.optString("downstream")) }.getOrNull(),
+        row.optLong("up"),
+        row.optLong("down"),
+    )
+}

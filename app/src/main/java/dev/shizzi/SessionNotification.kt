@@ -38,6 +38,7 @@ class SessionNotification(private val context: Context) {
     private fun loadingTitle(state: SessionUiState, isStopping: Boolean): String = when {
         isStopping -> context.getString(R.string.notification_cleaning_up)
         state.isWaitingForShizuku -> context.getString(R.string.notification_shizuku_stopped)
+        state.isWaitingForVpn -> context.getString(R.string.status_waiting_for_vpn)
         state.isReconnecting -> context.getString(R.string.notification_reconnecting)
         else -> context.getString(R.string.notification_getting_ready)
     }
@@ -52,6 +53,7 @@ class SessionNotification(private val context: Context) {
     private fun bodyFor(state: SessionUiState, isStopping: Boolean): String = when {
         state.lastError.isNotEmpty() -> SessionError.describe(state.lastError).resolve(context.resources)
         state.isWaitingForShizuku -> context.getString(R.string.notification_start_shizuku)
+        state.isWaitingForVpn -> context.getString(R.string.notification_waiting_for_vpn)
         state.status == UiStatus.LOADING -> loadingBody(isStopping)
         state.isWaitingForWired -> context.resources.getQuantityString(
             R.plurals.notification_wired_grace,

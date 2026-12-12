@@ -17,19 +17,22 @@ data class SessionUiState(
 
     val clientCount: Int = 0,
 
+    val clients: List<ClientUsage> = emptyList(),
+
     val traffic: Traffic = Traffic(),
 
     val downstreams: Set<TetheringType> = emptySet(),
 
     val isReconnecting: Boolean = false,
     val isWaitingForShizuku: Boolean = false,
+    val isWaitingForVpn: Boolean = false,
     val isHotspotPossiblyOn: Boolean = false,
 ) {
 
     val canStart: Boolean get() = shizukuState is ShizukuState.Ready && !isBusy
 
     /** A session the user did not stop is being brought back. */
-    val isRecovering: Boolean get() = isReconnecting || isWaitingForShizuku
+    val isRecovering: Boolean get() = isReconnecting || isWaitingForShizuku || isWaitingForVpn
 }
 
 fun SessionUiState.asStopped(): SessionUiState = copy(
@@ -42,10 +45,12 @@ fun SessionUiState.asStopped(): SessionUiState = copy(
     isVpnBypassed = false,
     isWaitingForWired = false,
     clientCount = 0,
+    clients = emptyList(),
     traffic = Traffic(),
     downstreams = emptySet(),
     isReconnecting = false,
     isWaitingForShizuku = false,
+    isWaitingForVpn = false,
     isHotspotPossiblyOn = false,
 )
 
@@ -59,6 +64,9 @@ fun SessionUiState.asReconnecting(): SessionUiState = asStopped().copy(
 
 fun SessionUiState.asWaitingForShizuku(): SessionUiState =
     asReconnecting().copy(isReconnecting = false, isWaitingForShizuku = true)
+
+fun SessionUiState.asWaitingForVpn(): SessionUiState =
+    asReconnecting().copy(isReconnecting = false, isWaitingForVpn = true)
 
 fun SessionUiState.asEnded(message: String, isHotspotPossiblyOn: Boolean): SessionUiState =
     asStopped().copy(
@@ -81,6 +89,7 @@ fun SessionUiState.applyOutcome(outcome: Result<String>): SessionUiState {
             isVpnBypassed = false,
             isWaitingForWired = false,
             clientCount = 0,
+            clients = emptyList(),
             traffic = Traffic(),
             downstreams = emptySet(),
         )
@@ -101,6 +110,7 @@ fun SessionUiState.applyOutcome(outcome: Result<String>): SessionUiState {
         isVpnBypassed = parsed?.optBoolean("isVpnBypassed") == true,
         isWaitingForWired = parsed?.optBoolean("isWaitingForWired") == true,
         clientCount = parsed?.optInt("clientCount") ?: 0,
+        clients = parseClientUsage(parsed?.optJSONArray("clients")),
         traffic = Traffic(
             up = parsed?.optLong("bytesUp") ?: 0,
             down = parsed?.optLong("bytesDown") ?: 0,

@@ -247,4 +247,12 @@
     <string name="ethernet_connection_required">Başlatılamadı. Ethernet bağlantısı gerekli.</string>
     <string name="wired_connection_required">Başlatılamadı. Kablolu bağlantı gerekli.</string>
     <string name="issue_tracker_label">hata takip sistemi</string>
+    <string name="status_waiting_for_vpn">VPN bekleniyor</string>
+    <string name="notification_waiting_for_vpn">Paylaşım duraklatıldı. VPN geri geldiğinde devam edecek.</string>
+    <string name="auto_resume_vpn">VPN dönünce devam et</string>
+    <string name="auto_resume_vpn_description">VPN kesilince paylaşımı duraklat, yeniden bağlanınca başlat.</string>
+    <string name="connected_devices">Bağlı cihazlar</string>
+    <string name="devices_when_sharing">Cihaz ayrıntıları paylaşım sırasında görünür.</string>
+    <string name="no_identified_devices">Henüz tanımlanan cihaz yok.</string>
+    <string name="client_traffic_note">Yalnızca TCP ve UDP verileri; VPN ve protokol ek yükü dahil değildir.</string>
 </resources>

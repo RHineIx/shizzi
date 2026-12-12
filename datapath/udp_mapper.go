@@ -24,6 +24,7 @@ type udpMapper struct {
 	listen  func(network string) (net.PacketConn, error)
 	network func() uint64
 	idle    time.Duration
+	traffic *clientTraffic
 
 	mu       sync.Mutex
 	bindings map[netip.AddrPort]*udpBinding

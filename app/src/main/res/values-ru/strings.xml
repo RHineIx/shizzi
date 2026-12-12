@@ -257,4 +257,12 @@
     <string name="ethernet_connection_required">Не удалось начать раздачу: требуется подключение Ethernet.</string>
     <string name="wired_connection_required">Не удалось начать раздачу: требуется проводное подключение.</string>
     <string name="issue_tracker_label">список ошибок</string>
+    <string name="status_waiting_for_vpn">Ожидание VPN</string>
+    <string name="notification_waiting_for_vpn">Раздача приостановлена и возобновится после подключения VPN.</string>
+    <string name="auto_resume_vpn">Возобновлять после подключения VPN</string>
+    <string name="auto_resume_vpn_description">При потере VPN приостанавливать раздачу и запускать её после восстановления соединения.</string>
+    <string name="connected_devices">Подключённые устройства</string>
+    <string name="devices_when_sharing">Сведения об устройствах появятся во время раздачи.</string>
+    <string name="no_identified_devices">Устройства пока не определены.</string>
+    <string name="client_traffic_note">Только данные TCP и UDP; накладные расходы VPN и протоколов не учитываются.</string>
 </resources>

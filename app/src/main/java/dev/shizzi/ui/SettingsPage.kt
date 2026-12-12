@@ -33,6 +33,9 @@ import dev.shizzi.R
 import dev.shizzi.ShizukuState
 import dev.shizzi.SharingSetup
 import dev.shizzi.VpnMode
+import dev.shizzi.ClientUsage
+import dev.shizzi.Traffic
+import androidx.compose.material3.Text
 import dev.shizzi.ui.theme.AccentChoice
 import dev.shizzi.ui.theme.DesignLanguage
 import dev.shizzi.ui.theme.ScreenPadding
@@ -59,6 +62,9 @@ data class SettingsState(
     val customAccents: List<Int>,
     val isLogging: Boolean,
     val vpnMode: VpnMode,
+    val autoResumeVpn: Boolean,
+    val clients: List<ClientUsage>,
+    val isSessionConnected: Boolean,
     val customDns: String,
     val sharing: SharingSetup,
     val isRunningDiagnostics: Boolean,
@@ -72,6 +78,7 @@ data class SettingsActions(
     val onAddCustomAccent: (Int) -> Unit,
     val onSetLogging: (Boolean) -> Unit,
     val onSetVpnMode: (VpnMode) -> Unit,
+    val onSetAutoResumeVpn: (Boolean) -> Unit,
     val onSetCustomDns: (String) -> Unit,
     val tethering: TetheringActions,
     val onOpenLog: () -> Unit,
@@ -129,6 +136,13 @@ private fun settingsSections(
     actions: SettingsActions,
     toasts: ToastState,
 ): List<SettingsSectionSpec> = listOf(
+    SettingsSectionSpec(stringResource(R.string.connected_devices)) {
+        if (state.isSessionConnected) {
+            ClientUsageSection(state.clients)
+        } else {
+            Text(stringResource(R.string.devices_when_sharing), color = ShizziTheme.colors.onSurfaceMuted)
+        }
+    },
     SettingsSectionSpec(stringResource(R.string.tethering)) {
         TetheringSection(
             sharing = state.sharing,
@@ -168,6 +182,15 @@ private fun settingsSections(
     SettingsSectionSpec(stringResource(R.string.advanced)) {
         VpnSection(selected = state.vpnMode, onSelect = actions.onSetVpnMode)
 
+        SettingsToggle(
+            label = SettingsText(
+                title = stringResource(R.string.auto_resume_vpn),
+                subtitle = stringResource(R.string.auto_resume_vpn_description),
+            ),
+            isChecked = state.autoResumeVpn,
+            onCheckedChange = actions.onSetAutoResumeVpn,
+        )
+
         DnsSection(servers = state.customDns, onSave = actions.onSetCustomDns)
 
         AutomationSection(
@@ -183,6 +206,26 @@ private fun settingsSections(
 
     SettingsSectionSpec(stringResource(R.string.about)) { AboutSection(toasts) },
 )
+
+@Composable
+private fun ClientUsageSection(clients: List<ClientUsage>) {
+    if (clients.isEmpty()) {
+        Text(stringResource(R.string.no_identified_devices), color = ShizziTheme.colors.onSurfaceMuted)
+        return
+    }
+    Text(stringResource(R.string.client_traffic_note), color = ShizziTheme.colors.onSurfaceMuted)
+    clients.forEach { client ->
+        val label = client.mac ?: client.addresses.first()
+        val link = client.downstream?.label.orEmpty()
+        Column(modifier = Modifier.padding(vertical = ShizziTheme.spacing.sm)) {
+            Text(label, color = ShizziTheme.colors.onSurface)
+            Text(
+                "${client.addresses.joinToString()} $link · ↑ ${Traffic.format(client.up)} · ↓ ${Traffic.format(client.down)}",
+                color = ShizziTheme.colors.onSurfaceMuted,
+            )
+        }
+    }
+}
 
 /** Staggers each section in on first composition so the page assembles itself. */
 @Composable

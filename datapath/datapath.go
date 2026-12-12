@@ -33,6 +33,7 @@ type Session struct {
 	binding *networkBinding
 	ping    *pingForwarder
 	udp     *udpMapper
+	traffic *clientTraffic
 }
 
 // Start builds a netstack over tunFD, already open, and attaches it to the TUN.
@@ -45,10 +46,11 @@ func Start(tunFD int, mtu int) (*Session, error) {
 	}
 
 	binding := &networkBinding{}
+	traffic := newClientTraffic()
 	udp := installForwarders(netStack, &net.Dialer{
 		Timeout: dialTimeout,
 		Control: binding.control,
-	}, binding.handle.Load)
+	}, binding.handle.Load, traffic)
 
 	// Echo replies go straight onto the TUN: they are whole IPv4 packets, and
 	// the kernel side routes them back through tethering's NAT like any reply.
@@ -58,8 +60,11 @@ func Start(tunFD int, mtu int) (*Session, error) {
 	})
 	ping.install(netStack)
 
-	return &Session{stack: netStack, binding: binding, ping: ping, udp: udp}, nil
+	return &Session{stack: netStack, binding: binding, ping: ping, udp: udp, traffic: traffic}, nil
 }
+
+// ClientTraffic returns a JSON array of forwarded payload totals by client IP.
+func (s *Session) ClientTraffic() string { return s.traffic.snapshot() }
 
 // SetNetwork pins every subsequent dial to a handle from
 // Network.getNetworkHandle; 0 unbinds, which is how a session with no VPN runs.
