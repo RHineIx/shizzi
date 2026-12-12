@@ -45,6 +45,15 @@ class SessionTileTest {
     }
 
     @Test
+    fun `offers a start when shizuku runs as root`() {
+        val root = ShizukuState.Ready(uid = 0, isRoot = true)
+        val render = SessionTile.render(SessionUiState(status = UiStatus.READY), root, false)
+
+        assertEquals(Tile.STATE_INACTIVE, render.state)
+        assertEquals(TileAction.START, render.action)
+    }
+
+    @Test
     fun `refuses a tap while a session is starting`() {
         val render = SessionTile.render(SessionUiState(status = UiStatus.LOADING), ready, false)
 

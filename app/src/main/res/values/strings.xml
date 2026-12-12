@@ -123,6 +123,8 @@
     <string name="not_running">Not running</string>
     <string name="permission_required">Permission required</string>
     <string name="ready">Ready</string>
+    <string name="ready_root">Ready (root)</string>
+    <string name="shizuku_root_mode">Shizuku is running with root access. Sharing can continue when wireless debugging turns off.</string>
     <string name="grant_permission_upper">GRANT PERMISSION</string>
     <string name="shizuku_not_installed">Shizuku is not installed</string>
     <string name="shizuku_not_running">Shizuku is installed but not running</string>

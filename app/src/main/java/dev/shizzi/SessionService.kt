@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.IBinder
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -90,13 +91,16 @@ class SessionService : Service() {
 
         startJob = scope.launch {
 
-            val settings = settingsStore().settings.first()
-
-            val outcome = sessionLock.withLock {
-                if (attempt != generation) return@launch
-                runCatching {
-                    controller.start(settings)
+            val outcome = try {
+                val settings = settingsStore().settings.first()
+                sessionLock.withLock {
+                    if (attempt != generation) return@launch
+                    Result.success(controller.start(settings))
                 }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                Result.failure(failure)
             }
             if (attempt != generation) return@launch
 

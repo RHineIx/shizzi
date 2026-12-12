@@ -53,6 +53,14 @@ fun ShizukuCard(state: ShizukuState, onGrant: () -> Unit) {
                 value = ShizukuGate.installedVersion() ?: stringResource(R.string.not_installed),
             )
 
+            if (state is ShizukuState.Ready && state.isRoot) {
+                Text(
+                    text = stringResource(R.string.shizuku_root_mode),
+                    style = ShizziTheme.typography.label,
+                    color = ShizziTheme.colors.onSurfaceMuted,
+                )
+            }
+
             if (state is ShizukuState.PermissionRequired) {
                 GrantButton(onGrant)
             }
@@ -101,7 +109,9 @@ private fun GrantButton(onGrant: () -> Unit) {
 @Composable
 @ReadOnlyComposable
 private fun statusText(state: ShizukuState): String = when (state) {
-    is ShizukuState.Ready -> stringResource(R.string.ready)
+    is ShizukuState.Ready -> stringResource(
+        if (state.isRoot) R.string.ready_root else R.string.ready,
+    )
     ShizukuState.NotInstalled -> stringResource(R.string.not_installed)
     ShizukuState.NotRunning -> stringResource(R.string.not_running)
     ShizukuState.PermissionRequired -> stringResource(R.string.permission_required)

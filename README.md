@@ -16,6 +16,12 @@ forwards hotspot traffic through a Go datapath. Supports IPv4 and IPv6.
 - Android 11 (API 30+), 64-bit or 32-bit ARM (arm64-v8a or armeabi-v7a)
 - [Shizuku](https://shizuku.rikka.app/) 13.6.0+
 
+Shizuku may run through wireless debugging (shell, UID 2000) or through a root
+manager (root, UID 0). Shizzi uses the same privileged helper in either mode.
+If your device is rooted, start Shizuku using its root option and grant Shizzi
+access in Shizuku. The app shows **Ready (root)** when that mode is active.
+Shizzi does not request `su` access directly.
+
 Android 13 and up work outright. On Android 11 and 12 it depends on the device's
 tethering module; the app checks on first launch and offers to install the
 module it needs. That module is 64-bit only, so a 32-bit device needs Android

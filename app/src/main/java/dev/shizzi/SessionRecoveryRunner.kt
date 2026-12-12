@@ -1,5 +1,7 @@
 package dev.shizzi
 
+import android.os.SystemClock
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
@@ -73,7 +75,14 @@ class SessionRecoveryRunner(
         host.showReconnecting()
         delay(delayMs)
 
-        val isUp = host.restartSession()
+        val isUp = try {
+            host.restartSession()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            SessionLog.error("recovery restart failed: ${failure.javaClass.name}: ${failure.message}")
+            false
+        }
         currentCoroutineContext().ensureActive()
 
         handle(
@@ -91,7 +100,8 @@ class SessionRecoveryRunner(
 
     private fun isShizukuReady(): Boolean = ShizukuGate.currentState() is ShizukuState.Ready
 
-    private fun now(): Long = System.currentTimeMillis()
+    // Retry limits measure elapsed time, not wall time that can change on a phone.
+    private fun now(): Long = SystemClock.elapsedRealtime()
 
     private fun describe(event: RecoveryEvent): String = when (event) {
         is RecoveryEvent.HelperLost -> "helper lost (shizuku ready: ${event.isShizukuReady})"
