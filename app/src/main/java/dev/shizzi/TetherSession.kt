@@ -254,7 +254,10 @@ class TetherSession(private val context: Context) {
         put("bytesUp", traffic.up)
         put("bytesDown", traffic.down)
         put("clientCount", if (isActive) downstream.countDevices(setup.types) else 0)
-        put("clients", JSONArray(if (isActive) downstream.clientUsage(setup.types, resources?.clientTraffic() ?: "[]")
+        val clientTraffic = resources?.clientTraffic() ?: "[]"
+        val tunnelAddresses = setOf(TUN_ADDRESS, TUN_ADDRESS_V6)
+        put("isTrafficAggregatedAtTunnel", isTrafficAggregatedAtTunnel(clientTraffic, tunnelAddresses))
+        put("clients", JSONArray(if (isActive) downstream.clientUsage(setup.types, clientTraffic, tunnelAddresses)
             .map(ClientUsage::toJson) else emptyList()))
     }.toString()
 

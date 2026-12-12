@@ -27,4 +27,17 @@ class ClientUsageTest {
         assertEquals("192.0.2.20", clients.single().addresses.single())
         assertEquals(null, clients.single().mac)
     }
+
+    @Test
+    fun `does not present the tunnel address as a device`() {
+        val traffic = """[{"address":"192.0.2.2","up":1400000,"down":13000000}]"""
+        val tunnel = setOf("192.0.2.2", "2001:db8::2")
+        val known = listOf(ClientAddress("10.11.40.25", "7e:36:3d:cb:5c:01", TetheringType.WIFI))
+
+        assertEquals(true, isTrafficAggregatedAtTunnel(traffic, tunnel))
+        val devices = combineClientUsage(traffic, known, tunnel)
+        assertEquals(1, devices.size)
+        assertEquals("10.11.40.25", devices.single().addresses.single())
+        assertEquals(0L, devices.single().down)
+    }
 }

@@ -159,6 +159,8 @@ private fun settingsState(state: AppState): SettingsState {
         vpnMode = settings.vpnMode,
         autoResumeVpn = settings.autoResumeVpn,
         clients = state.session.clients,
+        isTrafficAggregatedAtTunnel = state.session.isTrafficAggregatedAtTunnel,
+        totalTraffic = state.session.traffic,
         isSessionConnected = state.session.status == UiStatus.CONNECTED,
         customDns = settings.customDns,
         sharing = settings.sharing,

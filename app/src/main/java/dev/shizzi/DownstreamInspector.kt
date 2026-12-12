@@ -77,7 +77,11 @@ class DownstreamInspector(private val inspector: UpstreamInspector = UpstreamIns
     }
 
     /** Neighbor tables identify a device when Android exposes its IP and MAC. */
-    fun clientUsage(types: Collection<TetheringType>, trafficJson: String): List<ClientUsage> {
+    fun clientUsage(
+        types: Collection<TetheringType>,
+        trafficJson: String,
+        tunnelAddresses: Set<String>,
+    ): List<ClientUsage> {
         val now = SystemClock.elapsedRealtime()
         if (addressesReadAt == 0L || now - addressesReadAt >= REFRESH_INTERVAL_MS) {
             val observation = inspector.observe()
@@ -96,7 +100,7 @@ class DownstreamInspector(private val inspector: UpstreamInspector = UpstreamIns
                 addressesReadAt = now
             }
         }
-        return combineClientUsage(trafficJson, clientAddresses)
+        return combineClientUsage(trafficJson, clientAddresses, tunnelAddresses)
     }
 
     private fun readWifiClients(): Int? {

@@ -255,4 +255,6 @@
     <string name="devices_when_sharing">Cihaz ayrıntıları paylaşım sırasında görünür.</string>
     <string name="no_identified_devices">Henüz tanımlanan cihaz yok.</string>
     <string name="client_traffic_note">Yalnızca TCP ve UDP verileri. Sadece IP görünen kayıtlar bu oturumda daha önce görülen cihazları içerebilir.</string>
+    <string name="client_traffic_aggregated">Android cihaz trafiğini tünel adresinde birleştirdi. Cihaz başına kullanım bu cihazda kullanılamıyor.</string>
+    <string name="session_traffic_total">Oturum toplamı: ↑ %1$s · ↓ %2$s</string>
 </resources>

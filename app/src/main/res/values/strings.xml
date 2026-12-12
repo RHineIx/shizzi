@@ -260,4 +260,6 @@
     <string name="devices_when_sharing">Device details appear while sharing.</string>
     <string name="no_identified_devices">No devices identified yet.</string>
     <string name="client_traffic_note">TCP and UDP payload only. IP-only entries may include devices seen earlier in this session.</string>
+    <string name="client_traffic_aggregated">Android grouped device traffic under the tunnel address. Per-device totals are unavailable on this device.</string>
+    <string name="session_traffic_total">Session total: ↑ %1$s · ↓ %2$s</string>
 </resources>

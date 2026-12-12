@@ -64,6 +64,8 @@ data class SettingsState(
     val vpnMode: VpnMode,
     val autoResumeVpn: Boolean,
     val clients: List<ClientUsage>,
+    val isTrafficAggregatedAtTunnel: Boolean,
+    val totalTraffic: Traffic,
     val isSessionConnected: Boolean,
     val customDns: String,
     val sharing: SharingSetup,
@@ -138,7 +140,7 @@ private fun settingsSections(
 ): List<SettingsSectionSpec> = listOf(
     SettingsSectionSpec(stringResource(R.string.connected_devices)) {
         if (state.isSessionConnected) {
-            ClientUsageSection(state.clients)
+            ClientUsageSection(state.clients, state.isTrafficAggregatedAtTunnel, state.totalTraffic)
         } else {
             Text(stringResource(R.string.devices_when_sharing), color = ShizziTheme.colors.onSurfaceMuted)
         }
@@ -208,21 +210,27 @@ private fun settingsSections(
 )
 
 @Composable
-private fun ClientUsageSection(clients: List<ClientUsage>) {
+private fun ClientUsageSection(clients: List<ClientUsage>, aggregated: Boolean, total: Traffic) {
+    if (aggregated) {
+        Text(stringResource(R.string.client_traffic_aggregated), color = ShizziTheme.colors.onSurfaceMuted)
+        Text(
+            stringResource(R.string.session_traffic_total, Traffic.format(total.up), Traffic.format(total.down)),
+            color = ShizziTheme.colors.onSurfaceMuted,
+        )
+    }
     if (clients.isEmpty()) {
         Text(stringResource(R.string.no_identified_devices), color = ShizziTheme.colors.onSurfaceMuted)
         return
     }
-    Text(stringResource(R.string.client_traffic_note), color = ShizziTheme.colors.onSurfaceMuted)
+    if (!aggregated) Text(stringResource(R.string.client_traffic_note), color = ShizziTheme.colors.onSurfaceMuted)
     clients.forEach { client ->
         val label = client.mac ?: client.addresses.first()
         val link = client.downstream?.label.orEmpty()
         Column(modifier = Modifier.padding(vertical = ShizziTheme.spacing.sm)) {
             Text(label, color = ShizziTheme.colors.onSurface)
-            Text(
-                "${client.addresses.joinToString()} $link · ↑ ${Traffic.format(client.up)} · ↓ ${Traffic.format(client.down)}",
-                color = ShizziTheme.colors.onSurfaceMuted,
-            )
+            val addresses = "${client.addresses.joinToString()} $link"
+            val usage = if (aggregated) "" else " · ↑ ${Traffic.format(client.up)} · ↓ ${Traffic.format(client.down)}"
+            Text(addresses + usage, color = ShizziTheme.colors.onSurfaceMuted)
         }
     }
 }

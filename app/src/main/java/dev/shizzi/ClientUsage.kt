@@ -14,16 +14,31 @@ data class ClientUsage(
 
 data class ClientAddress(val address: String, val mac: String?, val downstream: TetheringType?)
 
-fun combineClientUsage(trafficJson: String, known: List<ClientAddress>): List<ClientUsage> {
+fun isTrafficAggregatedAtTunnel(trafficJson: String, tunnelAddresses: Set<String>): Boolean {
+    val rows = runCatching { JSONArray(trafficJson) }.getOrNull() ?: return false
+    return (0 until rows.length()).any { index ->
+        val row = rows.optJSONObject(index) ?: return@any false
+        row.optString("address") in tunnelAddresses &&
+            (row.optLong("up") > 0 || row.optLong("down") > 0)
+    }
+}
+
+fun combineClientUsage(
+    trafficJson: String,
+    known: List<ClientAddress>,
+    tunnelAddresses: Set<String> = emptySet(),
+): List<ClientUsage> {
     val totals = mutableMapOf<String, Traffic>()
     val rows = runCatching { JSONArray(trafficJson) }.getOrNull() ?: JSONArray()
     for (index in 0 until rows.length()) {
         val row = rows.optJSONObject(index) ?: continue
         val address = row.optString("address").takeIf(String::isNotBlank) ?: continue
+        if (address in tunnelAddresses) continue
         totals[address] = Traffic(row.optLong("up").coerceAtLeast(0), row.optLong("down").coerceAtLeast(0))
     }
 
     val addresses = (known + totals.keys.map { ClientAddress(it, null, null) })
+        .filterNot { it.address in tunnelAddresses }
         .distinctBy(ClientAddress::address)
     return addresses.groupBy { it.mac?.lowercase() ?: "ip:${it.address}" }
         .values.map { group ->

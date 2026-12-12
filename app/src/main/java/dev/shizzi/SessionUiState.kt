@@ -18,6 +18,7 @@ data class SessionUiState(
     val clientCount: Int = 0,
 
     val clients: List<ClientUsage> = emptyList(),
+    val isTrafficAggregatedAtTunnel: Boolean = false,
 
     val traffic: Traffic = Traffic(),
 
@@ -46,6 +47,7 @@ fun SessionUiState.asStopped(): SessionUiState = copy(
     isWaitingForWired = false,
     clientCount = 0,
     clients = emptyList(),
+    isTrafficAggregatedAtTunnel = false,
     traffic = Traffic(),
     downstreams = emptySet(),
     isReconnecting = false,
@@ -90,6 +92,7 @@ fun SessionUiState.applyOutcome(outcome: Result<String>): SessionUiState {
             isWaitingForWired = false,
             clientCount = 0,
             clients = emptyList(),
+            isTrafficAggregatedAtTunnel = false,
             traffic = Traffic(),
             downstreams = emptySet(),
         )
@@ -111,6 +114,7 @@ fun SessionUiState.applyOutcome(outcome: Result<String>): SessionUiState {
         isWaitingForWired = parsed?.optBoolean("isWaitingForWired") == true,
         clientCount = parsed?.optInt("clientCount") ?: 0,
         clients = parseClientUsage(parsed?.optJSONArray("clients")),
+        isTrafficAggregatedAtTunnel = parsed?.optBoolean("isTrafficAggregatedAtTunnel") == true,
         traffic = Traffic(
             up = parsed?.optLong("bytesUp") ?: 0,
             down = parsed?.optLong("bytesDown") ?: 0,

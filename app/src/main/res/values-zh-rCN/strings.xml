@@ -253,4 +253,6 @@
     <string name="devices_when_sharing">共享期间会显示设备详情。</string>
     <string name="no_identified_devices">尚未识别到设备。</string>
     <string name="client_traffic_note">仅统计 TCP 和 UDP 载荷。仅显示 IP 的条目可能包含本次会话中先前出现的设备。</string>
+    <string name="client_traffic_aggregated">Android 将设备流量汇总到了隧道地址。此设备无法提供每台设备的用量。</string>
+    <string name="session_traffic_total">本次共享总量：↑ %1$s · ↓ %2$s</string>
 </resources>

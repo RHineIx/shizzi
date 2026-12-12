@@ -265,4 +265,6 @@
     <string name="devices_when_sharing">Сведения об устройствах появятся во время раздачи.</string>
     <string name="no_identified_devices">Устройства пока не определены.</string>
     <string name="client_traffic_note">Только данные TCP и UDP. Записи только с IP могут включать устройства, замеченные ранее в этой сессии.</string>
+    <string name="client_traffic_aggregated">Android объединил трафик устройств под адресом туннеля. Данные по отдельным устройствам недоступны.</string>
+    <string name="session_traffic_total">Всего за сеанс: ↑ %1$s · ↓ %2$s</string>
 </resources>

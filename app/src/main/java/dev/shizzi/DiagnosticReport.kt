@@ -28,6 +28,7 @@ fun buildDiagnosticReport(probe: String, context: DiagnosticContext): String = J
         put("isVpnBypassed", context.session.isVpnBypassed)
         put("isWaitingForVpn", context.session.isWaitingForVpn)
         put("clientCount", context.session.clientCount)
+        put("isTrafficAggregatedAtTunnel", context.session.isTrafficAggregatedAtTunnel)
         put("bytesUp", context.session.traffic.up)
         put("bytesDown", context.session.traffic.down)
     })
