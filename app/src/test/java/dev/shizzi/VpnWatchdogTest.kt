@@ -4,6 +4,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 class VpnWatchdogTest {
 
@@ -63,6 +65,19 @@ class VpnWatchdogTest {
     }
 
     @Test
+    fun `network events during vpn handover do not count as repeated misses`() {
+        val locator = StubLocator(handle = 7L)
+        val watchdog = VpnWatchdog(locator) { }
+        watchdog.adoptCurrentVpn()
+        locator.handle = UNBOUND
+
+        repeat(3) { assertNull(watchdog.evaluate(countMiss = false)) }
+        assertNull(watchdog.evaluate())
+        assertNull(watchdog.evaluate(countMiss = false))
+        assertTrue(watchdog.evaluate() is VpnBinding.Lost)
+    }
+
+    @Test
     fun `tears down once a bound vpn stays gone`() {
         val locator = StubLocator(handle = 7L)
         val watchdog = VpnWatchdog(locator) { }
@@ -82,7 +97,25 @@ class VpnWatchdogTest {
         repeat(MISSES_BEFORE_TEARDOWN + 1) { assertNull(watchdog.evaluate()) }
     }
 
-    private class StubLocator(var handle: Long) : VpnLocator {
+    @Test
+    fun `network event adopts a vpn without waiting for the periodic check`() {
+        val locator = StubLocator(handle = UNBOUND)
+        val adopted = CountDownLatch(1)
+        val watchdog = VpnWatchdog(locator) { binding ->
+            if (binding == VpnBinding.Adopted(7L)) adopted.countDown()
+        }
+        watchdog.adoptCurrentVpn()
+        watchdog.start()
+        try {
+            locator.handle = 7L
+            watchdog.wake()
+            assertTrue(adopted.await(2, TimeUnit.SECONDS))
+        } finally {
+            watchdog.stop()
+        }
+    }
+
+    private class StubLocator(@Volatile var handle: Long) : VpnLocator {
 
         override fun currentVpnHandle(): Long = handle
     }

@@ -20,6 +20,7 @@ class VpnWatchdog(
 ) {
 
     private val isRunning = AtomicBoolean(false)
+    private val timer = CheckTimer(POLL_INTERVAL_MS)
     private var thread: Thread? = null
 
     private var boundHandle = UNBOUND
@@ -48,12 +49,15 @@ class VpnWatchdog(
         if (watcher != null && watcher != Thread.currentThread()) watcher.interrupt()
     }
 
+    /** Check promptly when Android reports a default-network change. */
+    fun wake() = timer.wake()
+
     private fun monitor() {
         while (isRunning.get()) {
-            val didSleep = runCatching { Thread.sleep(POLL_INTERVAL_MS) }.isSuccess
-            if (!didSleep || !isRunning.get()) return
+            val check = runCatching { timer.await() }.getOrElse { return }
+            if (!isRunning.get()) return
 
-            val binding = evaluate() ?: continue
+            val binding = evaluate(countMiss = check == CheckKind.FULL) ?: continue
             if (binding is VpnBinding.Lost) isRunning.set(false)
 
             onChange(binding)
@@ -61,12 +65,14 @@ class VpnWatchdog(
         }
     }
 
-    internal fun evaluate(): VpnBinding? {
+    internal fun evaluate(countMiss: Boolean = true): VpnBinding? {
         val observed = locator.currentVpnHandle()
 
         if (observed != UNBOUND) return adopt(observed)
 
         if (boundHandle == UNBOUND) return null
+        // Callback bursts during a VPN handover must not exhaust the grace period.
+        if (!countMiss) return null
 
         consecutiveMisses++
         if (consecutiveMisses < MISSES_BEFORE_TEARDOWN) {

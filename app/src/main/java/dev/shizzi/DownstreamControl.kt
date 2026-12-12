@@ -59,8 +59,17 @@ class DownstreamControl(private val context: Context) {
             .map { type -> runCatching { method.invoke(tetheringManager, type.code) }.isSuccess }
             .all { it }
 
-        Thread.sleep(STOP_SETTLE_MS)
+        if (didStopAll) awaitUntethered(types)
         return didStopAll
+    }
+
+    private fun awaitUntethered(types: Collection<TetheringType>) {
+        val inspector = DownstreamInspector()
+        val deadline = android.os.SystemClock.elapsedRealtime() + STOP_SETTLE_MS
+        while (android.os.SystemClock.elapsedRealtime() < deadline) {
+            if (inspector.findTetheredDownstream(types) == DownstreamReading.None) return
+            Thread.sleep(STOP_POLL_MS)
+        }
     }
 
     fun startWifiTethering(): Pair<Boolean, String> = startTethering(TetheringType.WIFI)
@@ -227,6 +236,7 @@ class DownstreamControl(private val context: Context) {
     private companion object {
         const val SUCCESS = "onTetheringStarted"
         const val STOP_SETTLE_MS = 3_000L
+        const val STOP_POLL_MS = 200L
         const val START_TIMEOUT_MS = 15_000L
     }
 }

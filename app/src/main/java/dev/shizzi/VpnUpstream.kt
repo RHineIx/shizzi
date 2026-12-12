@@ -1,6 +1,9 @@
 package dev.shizzi
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 
 class VpnUpstream(
     private val context: Context,
@@ -8,6 +11,7 @@ class VpnUpstream(
 ) {
 
     private var watchdog: VpnWatchdog? = null
+    private var networkCallback: ConnectivityManager.NetworkCallback? = null
 
     var handle = UNBOUND
         private set
@@ -33,9 +37,22 @@ class VpnUpstream(
             SessionLog.info("vpn present at start: datapath pinned to handle $adopted")
         }
         watcher.start()
+        val callback = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) = watcher.wake()
+            override fun onLost(network: Network) = watcher.wake()
+            override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) = watcher.wake()
+        }
+        val manager = context.connectivityManager()
+        runCatching { manager.registerDefaultNetworkCallback(callback) }
+            .onSuccess { networkCallback = callback }
+            .onFailure { SessionLog.warn("vpn network events unavailable, polling instead: ${it.message}") }
     }
 
     fun stop() {
+        networkCallback?.let { callback ->
+            runCatching { context.connectivityManager().unregisterNetworkCallback(callback) }
+        }
+        networkCallback = null
         watchdog?.stop()
         watchdog = null
         handle = UNBOUND

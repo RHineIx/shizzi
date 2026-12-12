@@ -5,6 +5,15 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-12
+
+### Improved
+
+- Start without an unnecessary tethering stop when Android confirms the selected downstreams are already off.
+- Finish a tethering stop as soon as Android confirms the downstream is gone, instead of always waiting three seconds.
+- React to default-network changes to adopt a newly active VPN promptly, while retaining periodic checks and the existing grace period for VPN loss.
+- Avoid rebuilding the ongoing notification every second for traffic-only changes; connection, VPN and device-count changes still update immediately.
+
 ## [0.7.1] - 2026-12-12
 
 ### Fixed
@@ -285,6 +294,7 @@ First public build.
 - IPv6 was not suppressed on the downstream; v6 traffic could bypass the
   tunnel. Fixed in 0.2.0.
 
+[0.7.2]: https://github.com/RHineIx/shizzi/releases/tag/v0.7.2
 [0.7.1]: https://github.com/RHineIx/shizzi/releases/tag/v0.7.1
 [0.7.0]: https://github.com/RHineIx/shizzi/releases/tag/v0.7.0
 [0.6.0]: https://github.com/carlelieser/shizzi/releases/tag/v0.6.0

@@ -38,7 +38,7 @@ class DownstreamStarter(private val context: Context, private val started: Start
         if (active == null) SessionLog.warn("could not tell which downstreams are up; other downstreams left running")
 
         val usbReading = readDownstream(observation, listOf(TetheringType.USB))
-        val restart = planDownstreamRestart(types, active.orEmpty(), usbReading)
+        val restart = planDownstreamRestart(types, active, usbReading)
         if (restart.toRestore.isNotEmpty()) {
             SessionLog.info("stopping ${restart.toRestore.map { it.label }} so tethering takes the session upstream")
         }
@@ -75,6 +75,6 @@ class DownstreamStarter(private val context: Context, private val started: Start
 
     private companion object {
         const val DOWNSTREAM_SETTLE_MS = 10_000L
-        const val DOWNSTREAM_POLL_MS = 500L
+        const val DOWNSTREAM_POLL_MS = 200L
     }
 }

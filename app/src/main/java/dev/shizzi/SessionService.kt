@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.IBinder
+import android.os.SystemClock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -33,6 +34,10 @@ class SessionService : Service() {
     private val controller = TetherClient()
     private val notification by lazy { SessionNotification(this) }
     private val statusPoller = SessionStatusPoller(scope, controller)
+
+    private var lastNotificationState: NotificationState? = null
+    private var lastNotificationTraffic: Traffic? = null
+    private var lastNotificationAt = 0L
 
     private val internalState get() = sessionState
 
@@ -276,11 +281,27 @@ class SessionService : Service() {
         AutomationResult.announce(this, command, internalState.value)
     }
 
+    @Synchronized
     private fun publishState() {
+        val state = internalState.value
+        val important = NotificationState(
+            state.status, isStopping, state.isVpnBound, state.isVpnBypassed,
+            state.isWaitingForWired, state.isWaitingForShizuku, state.isWaitingForVpn,
+            state.isReconnecting, state.clientCount, state.lastError,
+        )
+        val traffic = state.traffic
+        val now = SystemClock.elapsedRealtime()
+        if (important == lastNotificationState) {
+            if (traffic == lastNotificationTraffic) return
+            if (now - lastNotificationAt < NOTIFICATION_TRAFFIC_INTERVAL_MS) return
+        }
         notificationManager().notify(
             NOTIFICATION_ID,
-            notification.build(internalState.value, isStopping),
+            notification.build(state, isStopping),
         )
+        lastNotificationState = important
+        lastNotificationTraffic = traffic
+        lastNotificationAt = now
     }
 
     private fun notificationManager(): NotificationManager =
@@ -297,6 +318,7 @@ class SessionService : Service() {
     }
 
     companion object {
+        private const val NOTIFICATION_TRAFFIC_INTERVAL_MS = 5_000L
         private const val VPN_RECHECK_MS = 2_000L
         private const val NOTIFICATION_ID = 1
         const val ACTION_STOP = "dev.shizzi.STOP_SESSION"
@@ -335,4 +357,17 @@ class SessionService : Service() {
             else -> putExtra(EXTRA_REPORT_AS, command.name)
         }
     }
+
+    private data class NotificationState(
+        val status: UiStatus,
+        val isStopping: Boolean,
+        val isVpnBound: Boolean,
+        val isVpnBypassed: Boolean,
+        val isWaitingForWired: Boolean,
+        val isWaitingForShizuku: Boolean,
+        val isWaitingForVpn: Boolean,
+        val isReconnecting: Boolean,
+        val clientCount: Int,
+        val lastError: String,
+    )
 }

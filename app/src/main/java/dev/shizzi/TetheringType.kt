@@ -41,9 +41,15 @@ data class DownstreamRestart(val toStop: List<TetheringType>, val toRestore: Lis
  */
 fun planDownstreamRestart(
     types: List<TetheringType>,
-    active: Set<TetheringType>,
+    active: Set<TetheringType>?,
     usbReading: DownstreamReading,
 ): DownstreamRestart {
-    val toRestore = (active - types.toSet()).sortedBy(TetheringType::ordinal)
-    return DownstreamRestart(toStop = typesToRestart(types, usbReading) + toRestore, toRestore = toRestore)
+    val toRestore = (active.orEmpty() - types.toSet()).sortedBy(TetheringType::ordinal)
+    val toStop = when (active) {
+        null -> typesToRestart(types, usbReading)
+        else -> types.filter { type ->
+            type in active || (type == TetheringType.USB && usbReading != DownstreamReading.None)
+        }
+    }
+    return DownstreamRestart(toStop = toStop + toRestore, toRestore = toRestore)
 }

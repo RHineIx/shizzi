@@ -50,7 +50,7 @@ class DownstreamRestartTest {
             usbReading = DownstreamReading.None,
         )
 
-        assertEquals(listOf(TetheringType.WIFI, TetheringType.ETHERNET), restart.toStop)
+        assertEquals(listOf(TetheringType.ETHERNET), restart.toStop)
         assertEquals(listOf(TetheringType.ETHERNET), restart.toRestore)
     }
 
@@ -71,6 +71,17 @@ class DownstreamRestartTest {
         val restart = planDownstreamRestart(
             types = listOf(TetheringType.WIFI, TetheringType.USB),
             active = emptySet(),
+            usbReading = DownstreamReading.None,
+        )
+
+        assertEquals(emptyList<TetheringType>(), restart.toStop)
+    }
+
+    @Test
+    fun `unknown downstream state retains conservative restart`() {
+        val restart = planDownstreamRestart(
+            types = listOf(TetheringType.WIFI, TetheringType.USB),
+            active = null,
             usbReading = DownstreamReading.None,
         )
 
