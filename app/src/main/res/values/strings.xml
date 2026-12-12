@@ -256,8 +256,8 @@
     <string name="notification_waiting_for_vpn">Sharing is paused. It will resume when the VPN returns.</string>
     <string name="auto_resume_vpn">Resume when VPN returns</string>
     <string name="auto_resume_vpn_description">Keep sharing paused after VPN loss, then restart when it reconnects.</string>
-    <string name="connected_devices">Connected devices</string>
+    <string name="connected_devices">Devices and traffic</string>
     <string name="devices_when_sharing">Device details appear while sharing.</string>
     <string name="no_identified_devices">No devices identified yet.</string>
-    <string name="client_traffic_note">TCP and UDP payload only; VPN and protocol overhead are excluded.</string>
+    <string name="client_traffic_note">TCP and UDP payload only. IP-only entries may include devices seen earlier in this session.</string>
 </resources>

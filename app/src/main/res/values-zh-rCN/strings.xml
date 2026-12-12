@@ -249,8 +249,8 @@
     <string name="notification_waiting_for_vpn">共享已暂停，VPN 恢复后将继续。</string>
     <string name="auto_resume_vpn">VPN 恢复后继续</string>
     <string name="auto_resume_vpn_description">VPN 断开时暂停共享，重新连接后恢复。</string>
-    <string name="connected_devices">已连接设备</string>
+    <string name="connected_devices">设备与流量</string>
     <string name="devices_when_sharing">共享期间会显示设备详情。</string>
     <string name="no_identified_devices">尚未识别到设备。</string>
-    <string name="client_traffic_note">仅统计 TCP 和 UDP 载荷，不含 VPN 和协议开销。</string>
+    <string name="client_traffic_note">仅统计 TCP 和 UDP 载荷。仅显示 IP 的条目可能包含本次会话中先前出现的设备。</string>
 </resources>

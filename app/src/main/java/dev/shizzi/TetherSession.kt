@@ -46,6 +46,7 @@ class TetherSession(private val context: Context) {
         if (isActive) return status()
 
         vpnMode = mode
+        downstream.reset()
         customDns = dnsServers
         setup = sharing
         wired = WiredDownstream(sharing, links, SessionLog::info)

@@ -51,11 +51,19 @@ class DownstreamInspector(private val inspector: UpstreamInspector = UpstreamIns
     private var clientAddresses = emptyList<ClientAddress>()
     private var addressesReadAt = 0L
 
+    fun reset() {
+        cachedCount = 0
+        lastReadAt = 0L
+        loggedCount = 0
+        clientAddresses = emptyList()
+        addressesReadAt = 0L
+    }
+
     fun findTetheredDownstream(types: Collection<TetheringType>): DownstreamReading =
         readDownstream(inspector.observe(), types)
 
     fun countDevices(types: Collection<TetheringType> = listOf(TetheringType.WIFI)): Int {
-        val now = System.currentTimeMillis()
+        val now = SystemClock.elapsedRealtime()
         if (now - lastReadAt < REFRESH_INTERVAL_MS) return cachedCount
 
         val wifi = if (TetheringType.WIFI in types) readWifiClients() ?: return cachedCount else 0

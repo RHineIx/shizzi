@@ -129,7 +129,8 @@ class SessionService : Service() {
             publishState()
             if (internalState.value.status == UiStatus.READY) finishEndedSession()
             if (internalState.value.status == UiStatus.ERROR &&
-                internalState.value.lastError.startsWith(SessionError.VPN_LOST)
+                internalState.value.lastError.startsWith(SessionError.VPN_LOST) &&
+                !internalState.value.lastError.contains(SessionError.TEARDOWN_INCOMPLETE)
             ) waitForVpnReturn()
         },
     )

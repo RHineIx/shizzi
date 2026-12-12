@@ -57,6 +57,12 @@ class SettingsKeysTest {
     }
 
     @Test
+    fun `vpn return recovery is enabled by default and can be disabled`() {
+        assertEquals(true, toSettings(preferencesOf()).autoResumeVpn)
+        assertEquals(false, toSettings(preferencesOf(AUTO_RESUME_VPN to false)).autoResumeVpn)
+    }
+
+    @Test
     fun `falls back to auto when the vpn mode is unreadable`() {
         val stored = preferencesOf(VPN_MODE to "sideways")
 

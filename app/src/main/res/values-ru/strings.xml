@@ -261,8 +261,8 @@
     <string name="notification_waiting_for_vpn">Раздача приостановлена и возобновится после подключения VPN.</string>
     <string name="auto_resume_vpn">Возобновлять после подключения VPN</string>
     <string name="auto_resume_vpn_description">При потере VPN приостанавливать раздачу и запускать её после восстановления соединения.</string>
-    <string name="connected_devices">Подключённые устройства</string>
+    <string name="connected_devices">Устройства и трафик</string>
     <string name="devices_when_sharing">Сведения об устройствах появятся во время раздачи.</string>
     <string name="no_identified_devices">Устройства пока не определены.</string>
-    <string name="client_traffic_note">Только данные TCP и UDP; накладные расходы VPN и протоколов не учитываются.</string>
+    <string name="client_traffic_note">Только данные TCP и UDP. Записи только с IP могут включать устройства, замеченные ранее в этой сессии.</string>
 </resources>

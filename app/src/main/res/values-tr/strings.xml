@@ -251,8 +251,8 @@
     <string name="notification_waiting_for_vpn">Paylaşım duraklatıldı. VPN geri geldiğinde devam edecek.</string>
     <string name="auto_resume_vpn">VPN dönünce devam et</string>
     <string name="auto_resume_vpn_description">VPN kesilince paylaşımı duraklat, yeniden bağlanınca başlat.</string>
-    <string name="connected_devices">Bağlı cihazlar</string>
+    <string name="connected_devices">Cihazlar ve trafik</string>
     <string name="devices_when_sharing">Cihaz ayrıntıları paylaşım sırasında görünür.</string>
     <string name="no_identified_devices">Henüz tanımlanan cihaz yok.</string>
-    <string name="client_traffic_note">Yalnızca TCP ve UDP verileri; VPN ve protokol ek yükü dahil değildir.</string>
+    <string name="client_traffic_note">Yalnızca TCP ve UDP verileri. Sadece IP görünen kayıtlar bu oturumda daha önce görülen cihazları içerebilir.</string>
 </resources>
