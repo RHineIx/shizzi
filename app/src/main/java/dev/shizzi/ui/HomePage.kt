@@ -19,6 +19,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -51,6 +56,11 @@ fun HomePage(
     state: SessionUiState,
     actions: HomeActions,
 ) {
+    var isDevicesOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(state.status) {
+        if (state.status != UiStatus.CONNECTED) isDevicesOpen = false
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -72,14 +82,22 @@ fun HomePage(
                 modifier = Modifier.height(ShizziTheme.spacing.xxxl),
                 contentAlignment = Alignment.BottomCenter,
             ) {
-                RiseIn(isVisible = isShowingVpn(state)) {
-                    VpnChip(isBypassed = state.isVpnBypassed)
+                RiseIn(isVisible = state.status == UiStatus.CONNECTED) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(ShizziTheme.spacing.md),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (isShowingVpn(state)) VpnChip(isBypassed = state.isVpnBypassed)
+                        DevicesChip(state = state, onClick = { isDevicesOpen = true })
+                    }
                 }
             }
 
             StatusRow(state = state, onVersionClick = actions.onOpenEasterEgg)
         }
     }
+
+    if (isDevicesOpen) DevicesSheet(state = state, onDismiss = { isDevicesOpen = false })
 }
 
 data class HomeActions(

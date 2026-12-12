@@ -40,7 +40,8 @@ Download the APK from the
 - 🔄 **VPN recovery.** If a bound VPN disappears, sharing pauses instead of
   using the physical network. With Resume when VPN returns enabled, the app
   restarts sharing after the VPN comes back. Stop sharing to cancel the wait.
-- 📊 **Connected devices.** Settings shows known client addresses and forwarded
+- 📊 **Connected devices.** The home screen shows the current device count and
+  opens a device sheet; Settings also shows known client addresses and forwarded
   TCP/UDP payload totals for each device seen in the session. An IP address is
   shown when Android does not expose its MAC address; that entry may remain after
   disconnecting. Devices behind a router appear as that router. When Android
