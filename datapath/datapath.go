@@ -33,6 +33,7 @@ type Session struct {
 	binding *networkBinding
 	ping    *pingForwarder
 	udp     *udpMapper
+	tcp     *tcpConnections
 	traffic *clientTraffic
 }
 
@@ -47,10 +48,11 @@ func Start(tunFD int, mtu int) (*Session, error) {
 
 	binding := &networkBinding{}
 	traffic := newClientTraffic()
+	tcpConnections := newTCPConnections()
 	udp := installForwarders(netStack, &net.Dialer{
 		Timeout: dialTimeout,
 		Control: binding.control,
-	}, binding.handle.Load, traffic)
+	}, binding.handle.Load, traffic, tcpConnections)
 
 	// Echo replies go straight onto the TUN: they are whole IPv4 packets, and
 	// the kernel side routes them back through tethering's NAT like any reply.
@@ -60,7 +62,7 @@ func Start(tunFD int, mtu int) (*Session, error) {
 	})
 	ping.install(netStack)
 
-	return &Session{stack: netStack, binding: binding, ping: ping, udp: udp, traffic: traffic}, nil
+	return &Session{stack: netStack, binding: binding, ping: ping, udp: udp, tcp: tcpConnections, traffic: traffic}, nil
 }
 
 // ClientTraffic returns a JSON array of forwarded payload totals by client IP.
@@ -82,7 +84,11 @@ func (s *Session) SetNetwork(handle int64) {
 	}
 	s.binding.set(uint64(handle))
 
-	// UDP mappings stay pinned to the network they opened on.
+	// Existing sockets remain on their old network. Retire them so client
+	// reconnects use the new VPN handle (or fail closed if it disappeared).
+	if s.tcp != nil {
+		s.tcp.retireAll()
+	}
 	if s.udp != nil {
 		s.udp.retireAll()
 	}
@@ -100,6 +106,9 @@ func (s *Session) Stop() {
 	}
 	if s.udp != nil {
 		s.udp.close()
+	}
+	if s.tcp != nil {
+		s.tcp.close()
 	}
 	s.stack.Close()
 	s.stack = nil

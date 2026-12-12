@@ -39,9 +39,9 @@ const (
 //
 // network reports the handle dials are pinned to. The returned mapper lets
 // the session retire UDP mappings when that changes.
-func installForwarders(netStack *stack.Stack, dialer *net.Dialer, network func() uint64, traffic *clientTraffic) *udpMapper {
+func installForwarders(netStack *stack.Stack, dialer *net.Dialer, network func() uint64, traffic *clientTraffic, connections *tcpConnections) *udpMapper {
 	tcpForwarder := tcp.NewForwarder(netStack, defaultRcvWnd, maxInFlightTCP,
-		func(request *tcp.ForwarderRequest) { forwardTCP(request, dialer, traffic) })
+		func(request *tcp.ForwarderRequest) { forwardTCP(request, dialer, traffic, connections) })
 	netStack.SetTransportProtocolHandler(tcp.ProtocolNumber, tcpForwarder.HandlePacket)
 
 	mapper := newUDPMapper(dialer, udpFlowTimeout, network)
@@ -56,12 +56,18 @@ func installForwarders(netStack *stack.Stack, dialer *net.Dialer, network func()
 // The upstream socket is dialed before the client endpoint is created, so a
 // refused or unreachable destination sends the client a RST rather than
 // completing a handshake that then dies.
-func forwardTCP(request *tcp.ForwarderRequest, dialer *net.Dialer, traffic *clientTraffic) {
+func forwardTCP(request *tcp.ForwarderRequest, dialer *net.Dialer, traffic *clientTraffic, connections *tcpConnections) {
 	id := request.ID()
 	address := addressString(id.RemoteAddress)
+	generation := connections.currentGeneration()
 
 	upstream, err := dialer.Dial("tcp", destinationOf(id))
 	if err != nil {
+		request.Complete(true)
+		return
+	}
+	if !connections.track(upstream, generation) {
+		upstream.Close()
 		request.Complete(true)
 		return
 	}
@@ -69,6 +75,7 @@ func forwardTCP(request *tcp.ForwarderRequest, dialer *net.Dialer, traffic *clie
 	var queue waiter.Queue
 	endpoint, tcpipErr := request.CreateEndpoint(&queue)
 	if tcpipErr != nil {
+		connections.untrack(upstream)
 		upstream.Close()
 		request.Complete(true)
 		return
@@ -76,7 +83,10 @@ func forwardTCP(request *tcp.ForwarderRequest, dialer *net.Dialer, traffic *clie
 	request.Complete(false)
 
 	client := gonet.NewTCPConn(&queue, endpoint)
-	go relay(client, upstream, address, traffic)
+	go func() {
+		defer connections.untrack(upstream)
+		relay(client, upstream, address, traffic)
+	}()
 }
 
 // relay copies bytes both ways until either side finishes, then closes both.
