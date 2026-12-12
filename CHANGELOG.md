@@ -11,6 +11,7 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Start without an unnecessary tethering stop when Android confirms the selected downstreams are already off.
 - Finish a tethering stop as soon as Android confirms the downstream is gone, instead of always waiting three seconds.
+- Keep Start disabled until Stop has finished cleaning up, and surface teardown errors instead of reporting a completed stop early.
 - React to default-network changes to adopt a newly active VPN promptly, while retaining periodic checks and the existing grace period for VPN loss.
 - Close existing TCP connections when the VPN handle changes, so old sockets cannot keep using the previous network; clients reconnect through the new VPN.
 - Avoid rebuilding the ongoing notification every second for traffic-only changes; connection, VPN and device-count changes still update immediately.

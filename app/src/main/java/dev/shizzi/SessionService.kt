@@ -188,25 +188,29 @@ class SessionService : Service() {
         statusPoller.stop()
 
         internalState.update {
-            it.asStopped()
+            it.asStopped().copy(isBusy = true)
         }
-
-        publishState()
 
         scope.launch {
 
             abandoned?.cancelAndJoin()
 
-            sessionLock.withLock {
-                runCatching { controller.stop() }
+            val outcome = sessionLock.withLock {
+                val result = runCatching { controller.stop() }
                     .onFailure { SessionLog.error("teardown failed: ${it.message}") }
 
                 controller.unbindAndStopDaemon()
+                result
             }
+
+            if (stopped != generation) return@launch
+
+            internalState.update { it.applyOutcome(outcome) }
+            publishState()
 
             announceOutcome()
 
-            if (stopped == generation) stopSelf()
+            stopSelf()
         }
     }
 
